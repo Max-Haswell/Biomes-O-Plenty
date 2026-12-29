@@ -41,3 +41,7 @@ build_number.properties
 .classpath
 /bin/
 /build/
+
+# Python bytecode from the repository tooling
+__pycache__/
+*.pyc
