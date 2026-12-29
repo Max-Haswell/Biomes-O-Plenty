@@ -1,180 +1,125 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        maven {
-            name = "ForgeFS"
-            // HTTPS only: artifact downloads over plain HTTP are vulnerable to tampering
-            url = "https://maven.minecraftforge.net/"
-        }
-        maven {
-            name = "sonatype"
-            url = "https://oss.sonatype.org/content/repositories/snapshots/"
-        }
-    }
-    dependencies {
-        // ForgeGradle 1.2 is only published as a snapshot, so pin it explicitly instead of
-        // resolving whatever the repository happens to hold at build time.
-        // Override with: ./gradlew -PforgeGradleVersion=1.2-<version> build
-        def fgVersion = project.hasProperty('forgeGradleVersion') ? project.forgeGradleVersion : '1.2-SNAPSHOT'
-        classpath "net.minecraftforge.gradle:ForgeGradle:${fgVersion}"
+// Build script for Biomes O' Plenty (Minecraft 1.7.10).
+//
+// The original ForgeGradle 1.2 toolchain is dead: it downloads Minecraft from an S3 bucket that no
+// longer exists and MCP data from retired services, so it cannot build anywhere any more.
+// RetroFuturaGradle (RFG) is the maintained replacement for 1.7.10 and works with modern Gradle/JDKs.
+
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+}
+
+// ---------------------------------------------------------------------------------------------
+// Project properties: version data lives in build.properties
+// ---------------------------------------------------------------------------------------------
+def props = new Properties()
+file('build.properties').withInputStream { props.load(it) }
+def config = new ConfigSlurper().parse(props)
+
+group = 'com.github.glitchfiend.biomesoplenty'
+base {
+    archivesName.set('BiomesOPlenty')
+}
+
+// CI provides BUILD_NUMBER; local builds used to end up with a literal "null" suffix.
+def buildNumber = System.getenv('BUILD_NUMBER') ?: (project.hasProperty('buildNumber') ? project.buildNumber : null)
+version = buildNumber
+        ? "${config.minecraft_version}-${config.mod_version}.${buildNumber}"
+        : "${config.minecraft_version}-${config.mod_version}"
+
+// ---------------------------------------------------------------------------------------------
+// Toolchain: compile for Java 8 (the runtime of 1.7.10), whatever JDK runs Gradle
+// ---------------------------------------------------------------------------------------------
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(8))
+        vendor.set(JvmVendorSpec.AZUL)
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// RetroFuturaGradle configuration
+// ---------------------------------------------------------------------------------------------
+minecraft {
+    mcVersion.set(config.minecraft_version.toString())
+    username.set('Developer')
+}
 
-// Publishing is handled by .github/workflows/release.yml (GitHub Releases), so the CurseGradle
-// plugin is no longer wired in: it required a manual API key and pulled another plugin repository
-// into every build.
-
-apply plugin: "maven"
-apply plugin: "forge"
+// src/api/java holds the vendored Forestry / Thaumcraft / ATG API stubs used by the integrations.
+// They must be part of the main source set, exactly like in the old ForgeGradle setup.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', 'src/api/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
 
 repositories {
-    mavenLocal()
-    flatDir {
-        name "fileRepo"
-        dirs "repo"
-    }
-    ivy {
-        name 'Forge FS legacy'
-        artifactPattern "http://files.minecraftforge.net/[module]/[module]-dev-[revision].[ext]"
-    }
+    mavenCentral()
 }
 
-// define the properties file
-ext.configFile = file "build.properties"
-
-configFile.withReader {
-    // read config.  it shall from now on be referenced as simply config or as project.config
-    def prop = new Properties()
-    prop.load(it)
-    project.ext.config = new ConfigSlurper().parse prop
+dependencies {
+    // Vendored development jars (CodeChickenCore, CodeChickenLib, ForgeMultipart) used by the
+    // optional integrations. They are compile-only: ForgeMultipart is a runtime dependency of the
+    // player, not of the mod jar.
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 }
 
-group = "com.github.glitchfiend.biomesoplenty"
-version = config.mod_version
-archivesBaseName = "BiomesOPlenty"
-
-minecraft {
-    version = config.minecraft_version + "-" + config.forge_version // grab latest forge
-}
-
-// add some stuff to the version
-// CI provides BUILD_NUMBER; local builds used to end up with a literal "null" suffix which broke
-// artifact names and dependency caches, so the suffix is only appended when it is really known.
-// Gradle 2.10 has no project.findProperty(), use hasProperty/getProperty instead.
-def buildNumber = System.getenv('BUILD_NUMBER') ?: (project.hasProperty('buildNumber') ? project.buildNumber : null)
-version = buildNumber ? "${config.minecraft_version}-${config.mod_version}.${buildNumber}" : "${config.minecraft_version}-${config.mod_version}"
-
+// ---------------------------------------------------------------------------------------------
+// Resources: expand the version placeholders in mcmod.info / *.properties
+// ---------------------------------------------------------------------------------------------
 processResources {
-    // replace stuff in the files we want.
-    from(sourceSets.main.resources.srcDirs) {
-        include '**/*.info'
-        include '**/*.properties'
+    // Keeps the Gradle up-to-date checks honest.
+    inputs.property 'modid', 'BiomesOPlenty'
+    inputs.property 'mod_version', config.mod_version
+    inputs.property 'minecraft_version', config.minecraft_version
 
-        // replaces
-        expand ([
-            'modid': project.archivesBaseName,
-            'mod_version': project.config.mod_version,
-            'minecraft_version': project.config.minecraft_version,
-            'build_number': project.config.build_number,
-            'worldcore_version': project.config.worldcore_version
+    filesMatching(['**/*.info', '**/*.properties']) {
+        expand([
+                'modid'            : 'BiomesOPlenty',
+                'mod_version'      : config.mod_version,
+                'minecraft_version': config.minecraft_version,
+                'build_number'     : buildNumber ?: '',
+                'worldcore_version': config.worldcore_version ?: ''
         ])
     }
+}
 
-    // copy everything else, thats we didnt do before
-    from(sourceSets.main.resources.srcDirs) {
-        exclude '**/*.info'
-        exclude '**/*.properties'
+// ---------------------------------------------------------------------------------------------
+// Artifacts
+// ---------------------------------------------------------------------------------------------
+jar {
+    archiveClassifier.set('universal')
+    // Ship a manifest that identifies the mod in crash reports.
+    manifest {
+        attributes(
+                'Implementation-Title': 'Biomes O\' Plenty',
+                'Implementation-Version': project.version,
+                'FMLCorePluginContainsFMLMod': 'false'
+        )
     }
 }
 
-jar {
-    classifier = 'universal'
-}
-
-task sourceJar(type: Jar) {
+tasks.register('sourceJar', Jar) {
+    archiveClassifier.set('sources')
     from sourceSets.main.allJava
-    classifier = 'sources'
 }
 
-task deobfJar(type: Jar) {
+tasks.register('deobfJar', Jar) {
+    archiveClassifier.set('deobf')
     from sourceSets.main.output
-    classifier = 'deobf'
 }
 
 artifacts {
-    archives sourceJar
-    archives deobfJar
+    archives tasks.named('sourceJar')
+    archives tasks.named('deobfJar')
 }
 
-uploadArchives {
-    repositories {
-        mavenDeployer {
-			if (project.hasProperty('forgeMavenPassword'))
-			{
-				repository(url: "https://maven.minecraftforge.net/manage/upload") {
-					authentication(userName: project.getProperty('forgeMavenUsername'), password: project.getProperty('forgeMavenPassword'))
-				}
-			}
-			else
-			{
-				// local repo folder. Might wanna juset use  gradle install   if you wanans end it to maven-local
-				repository(url: 'file://localhost/' + project.file('repo').getAbsolutePath())
-			}
-
-            pom {
-                groupId = project.group
-                version = project.version
-                artifactId = project.archivesBaseName
-                project {
-                    name project.archivesBaseName
-                    packaging 'jar'
-                    description 'Biomes O Plenty'
-                    url 'https://github.com/Glitchfiend/BiomesOPlenty'
-                
-                    scm {
-                        url 'https://github.com/Glitchfiend/BiomesOPlenty'
-                        connection 'scm:git:git://github.com/Glitchfiend/BiomesOPlenty.git'
-                        developerConnection 'scm:git:git@github.com:Glitchfiend/BiomesOPlenty.git'
-                    }
-                
-                    issueManagement {
-                        system 'github'
-                        url 'https://github.com/Glitchfiend/BiomesOPlenty/issues'
-                    }
-                
-                    licenses {
-                        license {
-                            name 'Creative Commons Attribution-NonCommercial-NoDerivs 4.0 International Public License'
-                            url 'http://creativecommons.org/licenses/by-nc-nd/4.0/'
-                            distribution 'repo'
-                        }
-                    }
-                
-                    developers {
-                        developer {
-                            id 'Adubbz'
-                            name 'Adubbz'
-                            roles { role 'developer' }
-                        }
-                        developer {
-                            id 'Amnet'
-                            name 'Amnet'
-                            roles { role 'developer' }
-                        }
-                        developer {
-                            id 'Forstride'
-                            name 'Forstride'
-                            roles { role 'developer' }
-                        }
-                        developer {
-                            id 'ted80'
-                            name 'ted80'
-                            roles { role 'developer' }
-                        }
-                    }
-                }
-            }
-		}
-	}
+// `build` has to produce the reobfuscated jar that can be dropped into a live game.
+tasks.named('assemble') {
+    dependsOn tasks.named('reobfJar')
 }

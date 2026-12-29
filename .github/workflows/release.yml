@@ -6,7 +6,7 @@ name: Release
 #   * push a tag like v1, v1.0.1 …  -> build + publish the release for that tag
 #   * manual run (Actions -> Release -> Run workflow) -> build only, jar is kept as an artifact
 #
-# The 1.7.10 toolchain (ForgeGradle 1.2 / Gradle 2.10) needs Java 8, not the newest JDK.
+# Gradle 8 runs on a modern JDK; RetroFuturaGradle provisions a Java 8 toolchain for the mod itself.
 
 on:
   push:
@@ -28,19 +28,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 8
+      - name: Set up JDK 17 (Gradle runtime)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '17'
 
-      - name: Cache Gradle and ForgeGradle downloads
+      - name: Cache Gradle downloads
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-            ~/.gradle/caches/minecraft
           key: gradle-${{ runner.os }}-${{ hashFiles('build.gradle', 'build.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             gradle-${{ runner.os }}-
@@ -73,7 +72,7 @@ jobs:
       - name: Collect artifacts
         run: |
           ls -l build/libs
-          echo "---"
+          echo "--- jars ---"
           find build/libs -name '*.jar' -printf '%f\n'
 
       - name: Upload build artifacts
