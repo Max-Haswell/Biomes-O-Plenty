@@ -90,6 +90,9 @@ public class ItemFlowerBand extends ItemArmor
 		if (stack.getItemDamage() == 3)
 			return "biomesoplenty:textures/armor/exoticflowerband.png";
 
-		return null;
+		// A stack with metadata outside 0-3 (NBT, creative, older worlds) must still return a
+		// texture: the armour renderer feeds this straight into new ResourceLocation(...), so
+		// returning null crashes the client instead of showing a wrong-looking band.
+		return "biomesoplenty:textures/armor/dullflowerband.png";
 	}
 }

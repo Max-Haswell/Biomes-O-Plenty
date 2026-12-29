@@ -101,7 +101,7 @@ public class ATGIntegration
 	
 	private static void registerATGBiome(BiomeGroup group, BiomeGenBase biome, double weight)
 	{
-		if (BOPConfigurationBiomeGen.config.get("Overworld Biomes To Generate", biome.biomeName, true).getBoolean(false))
+		if (BOPConfigurationBiomeGen.config.get("Overworld Biomes To Generate", biome.biomeName, true).getBoolean(true))
 		{
 			ATGBiomes.addBiome(group.biomeType, group.toString(), biome, weight);
 		}

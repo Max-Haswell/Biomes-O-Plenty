@@ -513,7 +513,7 @@ public class BOPBiomes
 		{
 			BiomeEntry entry = new BiomeEntry(biome, weight);
 
-			if (BOPConfigurationBiomeGen.config.get("Overworld (Sub) Biomes To Generate", biome.biomeName, true).getBoolean(false))
+			if (BOPConfigurationBiomeGen.config.get("Overworld (Sub) Biomes To Generate", biome.biomeName, true).getBoolean(true))
 			{
 				for (BiomeGenBase parent : parents)
 				{
@@ -540,7 +540,7 @@ public class BOPBiomes
 		
 		if (biome != null)
 		{
-			if (BOPConfigurationBiomeGen.config.get("Overworld (River) Biomes To Generate", biome.biomeName, true).getBoolean(false))
+			if (BOPConfigurationBiomeGen.config.get("Overworld (River) Biomes To Generate", biome.biomeName, true).getBoolean(true))
 			{
 				for (BiomeGenBase parent : parents)
 				{

@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockFlower;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -116,6 +117,7 @@ public class ItemBOPScythe extends Item
     			{
     				Block block = world.getBlock(x + aX, y + aY, z + aZ);
     				int meta = world.getBlockMetadata(x + aX, y + aY, z + aZ);
+    				if (!canEditBlock(entity, stack, x + aX, y + aY, z + aZ)) continue;
 
     				if (block != null && block != Blocks.air)
     				{
@@ -163,6 +165,7 @@ public class ItemBOPScythe extends Item
     			{
     				Block block = world.getBlock(x + aX, y + aY, z + aZ);
     				int meta = world.getBlockMetadata(x + aX, y + aY, z + aZ);
+    				if (!canEditBlock(entity, stack, x + aX, y + aY, z + aZ)) continue;
 
     				if (block != null)
     				{    					
@@ -219,6 +222,7 @@ public class ItemBOPScythe extends Item
     				{
         				Block block = world.getBlock(x + aX, y + aY, z + aZ);
     					int meta = world.getBlockMetadata(x + aX, y + aY, z + aZ);
+    					if (!canEditBlock(entity, stack, x + aX, y + aY, z + aZ)) continue;
 
     					if (block != null && block != Blocks.air)
     					{
@@ -370,4 +374,13 @@ public class ItemBOPScythe extends Item
 			itemIcon = iconRegister.registerIcon("biomesoplenty:mudball"); 
 		}
 	}
+
+    /**
+     * Area harvest must respect the per-block edit permission: without this check a scythe cut
+     * through blocks the player is not allowed to break (spawn protection, protected regions).
+     */
+    private static boolean canEditBlock(EntityLivingBase entity, ItemStack stack, int x, int y, int z)
+    {
+        return !(entity instanceof EntityPlayer) || ((EntityPlayer)entity).canPlayerEdit(x, y, z, 0, stack);
+    }
 }

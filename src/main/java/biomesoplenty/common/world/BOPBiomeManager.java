@@ -30,7 +30,7 @@ public class BOPBiomeManager
 		{
 			BiomeEntry entry = new BiomeEntry(biome, getConfiguredWeight(biome, biomeType, weight));
 
-			if (BOPConfigurationBiomeGen.config.get(biomeType + " Biomes To Generate", biome.biomeName, true).getBoolean(false))
+			if (BOPConfigurationBiomeGen.config.get(biomeType + " Biomes To Generate", biome.biomeName, true).getBoolean(true))
 			{
 				if (biomeList != null) biomeList.add(entry);
 			}

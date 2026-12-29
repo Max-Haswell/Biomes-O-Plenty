@@ -30,14 +30,14 @@ public class BOPConfigurationMisc
 			config.load();
 
 			//achievements = config.get("Miscellanious Settings", "Add Biomes O\' Plenty Achievements", true).getBoolean(false);
-			dungeonLoot = config.get("Miscellanious Settings", "Add Custom Dungeon Loot", true).getBoolean(false);
-            		titlePanorama = config.get("Miscellanious Settings", "Enable Biomes O\' Plenty Main Menu Panorama", true).getBoolean(false);
+			dungeonLoot = config.get("Miscellanious Settings", "Add Custom Dungeon Loot", true).getBoolean(true);
+            		titlePanorama = config.get("Miscellanious Settings", "Enable Biomes O\' Plenty Main Menu Panorama", true).getBoolean(true);
             poisonIvyEffects = config.get("Miscellanious Settings", "Enable Poison Ivy Effects", true).getBoolean(true);
             		
             		
 			//Hard-Coded Colors
-			skyColors = config.get("Hard-Coded Colors", "Enable Sky Colors", true).getBoolean(false);
-			fogColors = config.get("Hard-Coded Colors", "Enable Fog Colors", true).getBoolean(false);
+			skyColors = config.get("Hard-Coded Colors", "Enable Sky Colors", true).getBoolean(true);
+			fogColors = config.get("Hard-Coded Colors", "Enable Fog Colors", true).getBoolean(true);
 			
 			spawnSearchRadius = config.get("Spawn Settings", "Spawn Location Search Radius", 1024, "Must be 256 or higher").getInt();
 			if (spawnSearchRadius < 256) spawnSearchRadius = 256;

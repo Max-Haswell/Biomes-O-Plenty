@@ -57,7 +57,7 @@ public class WorldGenBOPTallGrass extends WorldGeneratorBOP
 		{
 			int randX = x + random.nextInt(16) + 8;
 			int randZ = z + random.nextInt(16) + 8;
-			int randY = world.provider.isHellWorld ? random.nextInt(128) : random.nextInt(world.getHeightValue(randX, randZ) * 2);
+			int randY = world.provider.isHellWorld ? random.nextInt(128) : random.nextInt(Math.max(1, world.getHeightValue(randX, randZ)) * 2);
 
             this.generate(world, random, randX, randY, randZ);
 		}

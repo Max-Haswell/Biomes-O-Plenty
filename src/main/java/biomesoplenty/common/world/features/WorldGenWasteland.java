@@ -137,7 +137,7 @@ public class WorldGenWasteland extends WorldGeneratorBOP
         {
             int randX = x + random.nextInt(16) + 8;
             int randZ = z + random.nextInt(16) + 8;
-            int randY = random.nextInt(world.getHeightValue(randX, randZ) * 2);
+            int randY = random.nextInt(Math.max(1, world.getHeightValue(randX, randZ)) * 2);
 
             this.generate(world, random, randX, randY, randZ);
         }
