@@ -447,6 +447,7 @@ biomeRadar.foundBiome=Биом найден!
 biomeRadar.scanBiome=ПКМ для поиска биома
 
 enderporter.prevent=Мистическая сила мешает Вам воспользоваться этим в данном мире.
+jarpixie.prevent=Феи не выживают в этой среде!
 
 phrase.bop.useBOPATGWorldtype=Для того, чтобы генерировались новые биомы, необходимо выбрать Тип мира "Biomes O' Plenty" или "ATG". Это сообщение отобразится один раз.
 phrase.bop.useBOPWorldtype=Для того, чтобы генерировались новые биомы, необходимо выбрать Тип мира "Biomes O' Plenty". Это сообщение отобразится один раз.

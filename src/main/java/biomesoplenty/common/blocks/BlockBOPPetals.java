@@ -58,7 +58,9 @@ public class BlockBOPPetals extends BlockLeavesBase implements IShearable
 	@Override
 	public void getSubBlocks(Item block, CreativeTabs creativeTabs, List list) 
 	{
-		for (int i = 0; i < textures.length; ++i) {
+		// Iterate the type names, not the icon array: registerBlockIcons only runs on the client,
+		// so textures is null on a dedicated server and this used to throw a NullPointerException.
+		for (int i = 0; i < petals.length; ++i) {
 			list.add(new ItemStack(block, 1, i));
 		}
 	}

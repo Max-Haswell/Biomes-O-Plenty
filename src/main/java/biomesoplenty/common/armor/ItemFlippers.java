@@ -27,8 +27,10 @@ public class ItemFlippers extends ItemArmor
 	public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) 
 	{
 		if (stack.getItem() == BOPCItems.flippers) return "biomesoplenty:textures/armor/flippers.png";
-		
-		return null;
+
+		// The armour renderer feeds this straight into new ResourceLocation(...), so returning null
+		// crashes the client. Fall back to the same texture (guard added to every BOP armour piece).
+		return "biomesoplenty:textures/armor/flippers.png";
 	}
 
 	@Override

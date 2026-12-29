@@ -27,8 +27,10 @@ public class ItemWadingBoots extends ItemArmor
 	{
 		if (stack.getItem() == BOPCItems.wadingBoots)
 			return "biomesoplenty:textures/armor/wadingboots.png";
-		
-		return null;
+
+		// The armour renderer feeds this straight into new ResourceLocation(...), so returning null
+		// crashes the client. Fall back to the same texture (guard added to every BOP armour piece).
+		return "biomesoplenty:textures/armor/wadingboots.png";
 	}
 
 	@Override

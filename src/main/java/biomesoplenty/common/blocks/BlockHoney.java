@@ -15,7 +15,12 @@ public class BlockHoney extends Block
 		this.setHardness(0.5F);
 		
 		this.setStepSound(Block.soundTypePiston);
-		
+
+		// The block is rendered in the translucent pass (see getRenderBlockPass), but the default
+		// light opacity of 255 made it block light like a solid cube, so honey walls left dark holes
+		// behind. The honey fluid and the BOP leaves already use the same value.
+		this.setLightOpacity(1);
+
 		this.setCreativeTab(BiomesOPlenty.tabBiomesOPlenty);
 	}
 
