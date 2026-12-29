@@ -101,7 +101,11 @@ public class EntityPhantom extends EntityMob
 	@Override
 	public boolean getCanSpawnHere()
 	{
-		return this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL && this.worldObj.checkNoEntityCollision(this.boundingBox) && this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty() && !this.worldObj.isAnyLiquid(this.boundingBox);
+		// EntityMob's own implementation is "EntityLiving.getCanSpawnHere() && isValidLightLevel()".
+		// This hand written copy kept the space checks for the flying body but dropped the light one,
+		// so phantoms - a hostile mob - also spawned in broad daylight. Phantoms fly, so the space
+		// checks stay relaxed here; only the missing light check is restored.
+		return this.worldObj.difficultySetting != EnumDifficulty.PEACEFUL && this.worldObj.checkNoEntityCollision(this.boundingBox) && this.worldObj.getCollidingBoundingBoxes(this, this.boundingBox).isEmpty() && !this.worldObj.isAnyLiquid(this.boundingBox) && this.isValidLightLevel();
 	}
 	
 	@Override

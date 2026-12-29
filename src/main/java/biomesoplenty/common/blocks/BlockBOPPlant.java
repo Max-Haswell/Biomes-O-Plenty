@@ -291,13 +291,19 @@ public class BlockBOPPlant extends BOPBlockWorldDecor implements IShearable
 	@Override
 	public Item getItemDropped(int metadata, Random random, int fortune)
 	{
-		if (metadata > 5 && metadata != 11)
-		{
-			return Item.getItemFromBlock(this);
-		}
-		else if (metadata == 11)
+		// The default Block.getDrops() asks quantityDropped() how many items to spawn and only then
+		// calls this method, so an item has to be returned exactly for the metadata that
+		// quantityDropped() gives a non zero count for: 6 wild rice, 7 cattail, 8 river cane,
+		// 9 cattail top (turns into a cattail) and 13 wither wart. The old "metadata > 5" branch
+		// also answered for 10 (cattail bottom), 12 (tiny cactus), 14 (reed) and 15 (root), which
+		// are shears-only plants - those answers were never used.
+		if (metadata == 11)
 		{
 			return BOPCItems.food;
+		}
+		else if (metadata == 6 || metadata == 7 || metadata == 8 || metadata == 9 || metadata == 13)
+		{
+			return Item.getItemFromBlock(this);
 		}
 		else
 		{

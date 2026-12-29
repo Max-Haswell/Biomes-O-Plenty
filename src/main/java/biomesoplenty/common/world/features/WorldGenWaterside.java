@@ -36,7 +36,10 @@ public class WorldGenWaterside extends WorldGeneratorBOP
         }
         else
         {
-            int l = random.nextInt(this.radius - 2) + 2;
+            // "radius - 2" is the bound of nextInt(), so any radius of 2 or less would throw
+            // "bound must be positive" while generating a chunk. All current callers pass 7, but a
+            // generator must never be one configuration value away from killing world generation.
+            int l = random.nextInt(Math.max(1, this.radius - 2)) + 2;
             byte b0 = 2;
 
             for (int i1 = x - l; i1 <= x + l; ++i1)

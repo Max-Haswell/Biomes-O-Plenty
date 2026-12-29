@@ -35,7 +35,7 @@ public class WorldGenKelp extends WorldGeneratorBOP
 
 		int currentMeta;
 
-		if (world.getBlock(x2, y2, z2) == Blocks.water && world.getBlock(x2, y2 + 1, z2) == Blocks.water && coral.canBlockStay(world, x2, y, z2, 8))
+		if (world.getBlock(x2, y2, z2) == Blocks.water && world.getBlock(x2, y2 + 1, z2) == Blocks.water && coral.canBlockStay(world, x2, y2, z2, 8))
 		{
 			for (int i = 0; i < height; ++i)
 			{
