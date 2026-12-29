@@ -37,6 +37,10 @@ public class BucketEventHandler
 
 		World world = event.world;
 		
+		// FillBucketEvent.target is nullable in the Forge API: other mods post the event
+		// without a target and this handler used to dereference it unconditionally.
+		if (event.target == null) return;
+
 		int x = event.target.blockX;
 		int y = event.target.blockY;
 		int z = event.target.blockZ;

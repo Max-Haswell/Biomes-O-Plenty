@@ -137,12 +137,16 @@ public class BlockBOPAppleLeaves extends BlockLeavesBase implements IShearable
 			return;
 
 		int meta = world.getBlockMetadata(x, y, z);
-		if (random.nextInt(25) == 0)
-			if (meta > 0)
-				if ((meta & 3) < 3) 
-				{
-					world.setBlock(x, y, z, this, ++meta, 3);
-				}
+
+		// Worldgen and saplings always place the leaves at stage 0, so the old "meta > 0"
+		// guard stopped every tree from ever ripening a fruit. The two lowest bits are the
+		// growth stage and the upper bits are the leaf flags, so only the stage may advance.
+		int stage = meta & 3;
+
+		if (stage < 3 && random.nextInt(25) == 0)
+		{
+			world.setBlock(x, y, z, this, (meta & ~3) | (stage + 1), 3);
+		}
 
 		if ((meta & 8) != 0/* && (meta & 4) == 0*/)
 		{

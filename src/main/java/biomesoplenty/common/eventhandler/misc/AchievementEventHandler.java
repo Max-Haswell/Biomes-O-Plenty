@@ -15,19 +15,19 @@ public class AchievementEventHandler {
 		for(int i = 0; i < 4; i++){
 			for(int z = 0; z < 4; z++){
 				switch(i){
-					case 0 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs1, 0, z))){
+					case 0 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs1, 1, z))){
 						event.player.addStat(AchievementList.mineWood, 1);
 						return;
 					}
-					case 1 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs2, 0, z))){
+					case 1 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs2, 1, z))){
 						event.player.addStat(AchievementList.mineWood, 1);
 						return;
 					}
-					case 2 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs3, 0, z))){
+					case 2 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs3, 1, z))){
 						event.player.addStat(AchievementList.mineWood, 1);
 						return;
 					}
-					case 3 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs4, 0, z))){
+					case 3 : if(event.pickedUp.getEntityItem().isItemEqual(new ItemStack(BOPCBlocks.logs4, 1, z))){
 						event.player.addStat(AchievementList.mineWood, 1);
 						return;
 					}

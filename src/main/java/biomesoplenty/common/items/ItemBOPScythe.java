@@ -322,7 +322,11 @@ public class ItemBOPScythe extends Item
 		{
 			return true;
 		}
-		if (textureID == 6 && itemToRepairWith.getItem() == BOPCItems.misc && itemToRepairWith.getItemDamage() == 2)
+		if (textureID == 5 && itemToRepairWith.getItem() == BOPCItems.mudball)
+		{
+			return true;
+		}
+		if (textureID == 6 && itemToRepairWith.getItem() == BOPCItems.gems && itemToRepairWith.getItemDamage() == 0)
 		{
 			return true;
 		}

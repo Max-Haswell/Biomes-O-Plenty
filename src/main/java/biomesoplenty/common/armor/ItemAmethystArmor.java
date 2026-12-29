@@ -25,7 +25,8 @@ public class ItemAmethystArmor extends ItemArmor
 	@Override
 	public boolean getIsRepairable(ItemStack itemToRepair, ItemStack itemToRepairWith)
 	{
-		if (itemToRepairWith.getItem() == BOPCItems.misc && itemToRepairWith.getItemDamage() == 2)
+		// Amethyst armor is crafted from amethyst shards (gems meta 0), not from empty honeycombs.
+		if (itemToRepairWith.getItem() == BOPCItems.gems && itemToRepairWith.getItemDamage() == 0)
 			return true;
 		
 		return false;

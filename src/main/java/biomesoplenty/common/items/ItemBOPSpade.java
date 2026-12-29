@@ -16,7 +16,7 @@ public class ItemBOPSpade extends ItemSpade
 		
 		this.textureID = texture;
 		
-		this.setHarvestLevel("shovel", 4);
+		this.setHarvestLevel("shovel", toolMaterial.getHarvestLevel());
 		
 		this.setCreativeTab(BiomesOPlenty.tabBiomesOPlenty);
 	}
@@ -24,10 +24,15 @@ public class ItemBOPSpade extends ItemSpade
 	@Override
 	public boolean getIsRepairable(ItemStack itemToRepair, ItemStack itemToRepairWith)
 	{
-		if (textureID == 1 && itemToRepairWith.getItem() == BOPCItems.misc && itemToRepairWith.getItemDamage() == 2)
+		// Mud gear is made of mud balls and amethyst gear of amethyst shards (gems meta 0);
+		// the old check used empty honeycombs (misc meta 2) as the amethyst repair item.
+		if (textureID == 0 && itemToRepairWith.getItem() == BOPCItems.mudball)
 			return true;
-		else
-			return false;
+
+		if (textureID == 1 && itemToRepairWith.getItem() == BOPCItems.gems && itemToRepairWith.getItemDamage() == 0)
+			return true;
+
+		return false;
 	}
 
 	@Override

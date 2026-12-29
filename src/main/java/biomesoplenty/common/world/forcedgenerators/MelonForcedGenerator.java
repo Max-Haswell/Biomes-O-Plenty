@@ -21,7 +21,10 @@ public class MelonForcedGenerator extends ForcedWorldFeatureBOP
         {
             int randX = x + random.nextInt(16) + 8;
             int randZ = z + random.nextInt(16) + 8;
-            int randY = random.nextInt(Math.max(1, world.getHeightValue(randX, randZ)) * 2);
+            // The melon feature only places a fruit where there is air above a grass block, so
+            // a random height anywhere below twice the surface wasted almost every attempt.
+            // Start at the surface instead, the generator itself applies a +-4 offset.
+            int randY = world.getHeightValue(randX, randZ);
 
             this.generate(world, random, randX, randY, randZ);
         }

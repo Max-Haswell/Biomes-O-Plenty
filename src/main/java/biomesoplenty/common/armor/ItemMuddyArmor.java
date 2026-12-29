@@ -22,6 +22,14 @@ public class ItemMuddyArmor extends ItemArmor
 	}
 
 	@Override
+	public boolean getIsRepairable(ItemStack itemToRepair, ItemStack itemToRepairWith)
+	{
+		// Mud armor is crafted from mud balls; the custom armor material has no repair item,
+		// so without this override the anvil refuses every repair material.
+		return itemToRepairWith.getItem() == BOPCItems.mudball;
+	}
+
+	@Override
 	public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type) 
 	{
 		if (stack.getItem() == BOPCItems.helmetMud || stack.getItem() == BOPCItems.chestplateMud || stack.getItem() == BOPCItems.bootsMud)
