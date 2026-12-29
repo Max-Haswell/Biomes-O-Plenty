@@ -77,6 +77,22 @@ public class EntityBird extends EntityFlyingCreature
         return true;
     }
     
+	/**
+	 * Ambient creatures are spawned at a random height of the column, so without this check the
+	 * birds would also appear in caves and under overhangs. They belong into the open sky.
+	 */
+	@Override
+	public boolean getCanSpawnHere()
+	{
+		if (!super.getCanSpawnHere()) return false;
+
+		int x = MathHelper.floor_double(this.posX);
+		int y = MathHelper.floor_double(this.posY);
+		int z = MathHelper.floor_double(this.posZ);
+
+		return y > 50 && this.worldObj.canBlockSeeTheSky(x, y, z);
+	}
+
 	@Override
 	protected void dropFewItems(boolean par1, int par2)
 	{

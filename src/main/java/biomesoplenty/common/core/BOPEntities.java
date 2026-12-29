@@ -1,5 +1,8 @@
 package biomesoplenty.common.core;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityList.EntityEggInfo;
@@ -64,15 +67,40 @@ public class BOPEntities
 
 		EntityRegistry.registerModEntity(EntityBird.class, "Bird", EntID++, BiomesOPlenty.instance, 80, 3, true);
 		registerEntityEgg(EntityBird.class, 5277691, 16772788);
-		/*TODO: FEATURE if (Biomes.promisedLandForest.isPresent() && Biomes.promisedLandSwamp.isPresent() && Biomes.promisedLandPlains.isPresent() && Biomes.promisedLandShrub.isPresent())
+		// The bird used to live only in the Promised Land, which no longer exists, so its spawn was
+		// commented out and the bird never appeared in a world. It now lives in the flower and
+		// meadow biomes; biomes disabled in the config are filtered out because addSpawn would throw.
+		if (mobSpawns && BOPConfigurationMain.spawnBird)
 		{
-			EntityRegistry.addSpawn(EntityBird.class, 10, 3, 5, EnumCreatureType.ambient, Biomes.promisedLandForest.get(), Biomes.promisedLandSwamp.get(), Biomes.promisedLandPlains.get(), Biomes.promisedLandShrub.get());
-		}*/
+			BiomeGenBase[] birdBiomes = collectBiomes(BOPCBiomes.garden, BOPCBiomes.flowerField, BOPCBiomes.lavenderFields,
+					BOPCBiomes.meadow, BOPCBiomes.orchard, BOPCBiomes.prairie, BOPCBiomes.mysticGrove, BOPCBiomes.sacredSprings);
+
+			if (birdBiomes.length > 0)
+			{
+				EntityRegistry.addSpawn(EntityBird.class, 10, 3, 5, EnumCreatureType.ambient, birdBiomes);
+			}
+		}
 
 		EntityRegistry.registerModEntity(EntityPixie.class, "Pixie", EntID++, BiomesOPlenty.instance, 80, 3, true);
 		registerEntityEgg(EntityPixie.class, 16742365, 16645116);
 		if(mobSpawns && BOPConfigurationMain.spawnPixie)
 			EntityRegistry.addSpawn(EntityPixie.class, 8, 1, 3, EnumCreatureType.ambient, BOPCBiomes.mysticGrove);
+	}
+
+	/** Returns the biomes that actually exist, skipping the ones disabled in the configuration. */
+	private static BiomeGenBase[] collectBiomes(BiomeGenBase... biomes)
+	{
+		List<BiomeGenBase> present = new ArrayList<BiomeGenBase>();
+
+		for (BiomeGenBase biome : biomes)
+		{
+			if (biome != null)
+			{
+				present.add(biome);
+			}
+		}
+
+		return present.toArray(new BiomeGenBase[present.size()]);
 	}
 
 	public static void registerEntityEgg(Class<? extends Entity> entity, int primaryColor, int secondaryColor) 
