@@ -8,12 +8,9 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import biomesoplenty.BiomesOPlenty;
-import biomesoplenty.ClientProxy;
 
 public class EntityMudball extends EntityThrowable
 {
-	boolean isClient = BiomesOPlenty.proxy instanceof ClientProxy;
-
 	public EntityMudball(World world)
 	{
 		super(world);

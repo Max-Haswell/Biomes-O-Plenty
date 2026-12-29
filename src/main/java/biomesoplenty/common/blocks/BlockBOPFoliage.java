@@ -344,12 +344,11 @@ public class BlockBOPFoliage extends BOPBlockWorldDecor implements IShearable
 		
 		if (meta == 8)
 		{
-			world.setBlock(x, y, z, this, 4, 3);
-			
-			EntityItem entityitem = new EntityItem(world, x, y, z, new ItemStack(BOPCItems.food, 1, 0));
-			
 			if (!world.isRemote)
 			{
+				world.setBlock(x, y, z, this, 4, 3);
+
+				EntityItem entityitem = new EntityItem(world, x, y, z, new ItemStack(BOPCItems.food, 1, 0));
 				world.spawnEntityInWorld(entityitem);
 				if (!(player instanceof FakePlayer))
                     entityitem.onCollideWithPlayer(player);

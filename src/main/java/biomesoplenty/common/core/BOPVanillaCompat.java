@@ -21,12 +21,9 @@ import net.minecraftforge.common.ChestGenHooks;
 
 import java.util.HashMap;
 import java.util.Map.Entry;
-import java.util.Random;
 
 public class BOPVanillaCompat
 {
-    private static Random random = new Random();
-    
 	public static void init()
 	{
 		registerDispenserBehaviours();

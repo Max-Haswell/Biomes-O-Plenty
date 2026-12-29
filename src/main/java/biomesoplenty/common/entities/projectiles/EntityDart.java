@@ -18,7 +18,6 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import biomesoplenty.BiomesOPlenty;
-import biomesoplenty.ClientProxy;
 import biomesoplenty.api.content.BOPCPotions;
 
 public class EntityDart extends EntityArrow
@@ -27,8 +26,6 @@ public class EntityDart extends EntityArrow
 	{
 		NORMAL, POISON;
 	}
-
-	boolean isClient = BiomesOPlenty.proxy instanceof ClientProxy;
 
 	private int xTile = -1;
 	private int yTile = -1;

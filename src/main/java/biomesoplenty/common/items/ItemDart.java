@@ -57,6 +57,11 @@ public class ItemDart extends Item
 	@Override
 	public IIcon getIconFromDamage(int meta)
 	{
+		if (meta < 0 || meta >= textures.length)
+		{
+			meta = 0;
+		}
+
 		return textures[meta];
 	}
 }

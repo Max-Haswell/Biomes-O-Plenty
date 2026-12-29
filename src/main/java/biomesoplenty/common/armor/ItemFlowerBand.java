@@ -42,7 +42,14 @@ public class ItemFlowerBand extends ItemArmor
 	@Override
 	public String getUnlocalizedName(ItemStack itemStack)
 	{
-		return super.getUnlocalizedName() + "." + (new StringBuilder()).append(flowerBandTypes[itemStack.getItemDamage()]).toString();
+		int meta = itemStack.getItemDamage();
+
+		if (meta < 0 || meta >= flowerBandTypes.length)
+		{
+			meta = 0;
+		}
+
+		return super.getUnlocalizedName() + "." + flowerBandTypes[meta];
 	}
 
 	@Override
@@ -60,6 +67,11 @@ public class ItemFlowerBand extends ItemArmor
 	@Override
 	public IIcon getIconFromDamage(int meta)
 	{
+		if (meta < 0 || meta >= textures.length)
+		{
+			meta = 0;
+		}
+
 		return textures[meta];
 	}
 

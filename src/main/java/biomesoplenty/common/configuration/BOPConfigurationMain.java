@@ -3,7 +3,6 @@ package biomesoplenty.common.configuration;
 import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.common.config.Property;
 
 import org.apache.logging.log4j.Level;
 
@@ -20,7 +19,6 @@ public class BOPConfigurationMain
 	public static boolean spawnGlob;
 	public static boolean spawnPhantom;
 	public static boolean spawnPixie;
-	public static Property trailsVersion;
 
 	public static void init(File configFile)
 	{
@@ -31,7 +29,6 @@ public class BOPConfigurationMain
 			config.load();
 
 			debugMode = config.get("Debug Settings", "Debug Mode", false, "Turn debug mode on/off").getBoolean(false);
-			trailsVersion = config.get("Versions", "Trail Version", "");
 			mobSpawns = config.get("Mob settings", "Spawn all mobs", true, null).getBoolean();
 			spawnJungleSpider = config.get("Mob settings", "Spawn Jungle Spider", true, null).getBoolean();
 			spawnRosester = config.get("Mob settings", "Spawn Rosester", true, null).getBoolean();
