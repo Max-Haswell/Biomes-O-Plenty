@@ -36,13 +36,24 @@ public class ItemBOPFood extends ItemFood
 	@Override
 	public int func_150905_g(ItemStack itemstack)
 	{
-		return foodHunger[itemstack.getItemDamage()];
+		return foodHunger[clampMeta(itemstack.getItemDamage())];
 	}
 	
 	@Override
 	public float func_150906_h(ItemStack itemstack)
 	{
-		return foodSaturation[itemstack.getItemDamage()];
+		return foodSaturation[clampMeta(itemstack.getItemDamage())];
+	}
+
+	/** Items with metadata outside the table (creative/NBT leftovers) must not crash while eating. */
+	private static int clampMeta(int meta)
+	{
+		if (meta < 0 || meta >= foodHunger.length)
+		{
+			return 0;
+		}
+
+		return meta;
 	}
 	
 	@Override

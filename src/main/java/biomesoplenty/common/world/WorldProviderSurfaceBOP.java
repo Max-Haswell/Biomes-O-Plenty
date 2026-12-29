@@ -22,7 +22,7 @@ public class WorldProviderSurfaceBOP extends WorldProviderSurface
     		{
     			for (int iz = -1; iz <= 1; iz++)
     			{
-    				if (this.worldObj.getBlock(x, y, z).getMaterial() == Material.water)
+    				if (this.worldObj.getBlock(x + ix, y + iy, z + iz).getMaterial() == Material.water)
     				{
     					isClear = false;
     					break;

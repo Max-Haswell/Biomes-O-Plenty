@@ -56,6 +56,19 @@ public class BOPBiomeManager
 			biomeId = fallbackId;
 		}
 
+		// A configured id may also collide with an existing biome: BOP then quietly replaces that
+		// biome (vanilla or another mod). BOP's own inherited/overridden biomes do this on purpose,
+		// everything else is a config error worth reporting.
+		if (biomeId >= 0 && biomeId < BiomeGenBase.getBiomeGenArray().length)
+		{
+			BiomeGenBase occupant = BiomeGenBase.getBiomeGenArray()[biomeId];
+
+			if (occupant != null && !(occupant instanceof biomesoplenty.api.biome.BOPBiome) && occupant.getClass() != biomeClass)
+			{
+				BOPLogger.warning("Biome id " + biomeId + " configured for " + biomeName + " is already used by " + occupant.biomeName + "; that biome will be replaced");
+			}
+		}
+
 		if (biomeId != -1)
 		{ 
 			try
