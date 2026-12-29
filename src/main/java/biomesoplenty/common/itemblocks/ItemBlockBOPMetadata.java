@@ -1,5 +1,6 @@
 package biomesoplenty.common.itemblocks;
 
+import biomesoplenty.common.utils.BOPLogger;
 import biomesoplenty.common.utils.ISubLocalization;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemBlockWithMetadata;
@@ -24,7 +25,10 @@ public class ItemBlockBOPMetadata extends ItemBlockWithMetadata
 				return ((ISubLocalization)block).getUnlocalizedName(super.getUnlocalizedName(itemStack), itemStack);
 			}
 			catch(Exception e) {
-				return null;
+				// Never hand a null name back to the game: a null unlocalised name shows up as
+				// "null.name" and makes mods that parse item names throw.
+				BOPLogger.debug("Could not resolve the sub-name of " + block.getUnlocalizedName() + " with metadata " + itemStack.getItemDamage() + ": " + e);
+				return super.getUnlocalizedName(itemStack);
 			}
 		}
 		else

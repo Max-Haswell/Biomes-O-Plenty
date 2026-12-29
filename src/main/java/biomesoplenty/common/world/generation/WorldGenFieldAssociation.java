@@ -56,6 +56,8 @@ public class WorldGenFieldAssociation
         associateFeatures();
         associateFeaturesForced();
         validateFeatureCoverage();
+
+        BOPLogger.debug("Associated " + featureMap.size() + " world generation features");
     }
 
     /**

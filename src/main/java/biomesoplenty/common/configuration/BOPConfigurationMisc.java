@@ -16,7 +16,6 @@ public class BOPConfigurationMisc
 	public static boolean dungeonLoot;
 	public static boolean titlePanorama;
 
-    public static boolean hotSpringsRegeneration;
     public static boolean poisonIvyEffects;
 	
 	public static int spawnSearchRadius;
@@ -32,7 +31,6 @@ public class BOPConfigurationMisc
 
 			//achievements = config.get("Miscellanious Settings", "Add Biomes O\' Plenty Achievements", true).getBoolean(false);
 			dungeonLoot = config.get("Miscellanious Settings", "Add Custom Dungeon Loot", true).getBoolean(false);
-			hotSpringsRegeneration = config.get("Miscellanious Settings", "Enable Spring Water Regeneration Effect", true).getBoolean(true);
             		titlePanorama = config.get("Miscellanious Settings", "Enable Biomes O\' Plenty Main Menu Panorama", true).getBoolean(false);
             poisonIvyEffects = config.get("Miscellanious Settings", "Enable Poison Ivy Effects", true).getBoolean(true);
             		
@@ -47,7 +45,7 @@ public class BOPConfigurationMisc
 		}
 		catch (Exception e)
 		{
-			FMLLog.log(Level.ERROR, e, "Biomes O Plenty has had a problem loading its configuration");
+			FMLLog.log(Level.ERROR, "Biomes O Plenty has had a problem loading its configuration", e);
 		}
 		finally
 		{

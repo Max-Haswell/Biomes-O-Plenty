@@ -1,5 +1,6 @@
 package biomesoplenty.common.utils;
 
+import biomesoplenty.common.configuration.BOPConfigurationMain;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,6 +37,17 @@ public class BOPLogger
     public static void finer(String format, Object... data)
     {
         log(Level.TRACE, format, data);
+    }
+
+    /**
+     * Verbose output that only appears when "Debug Mode" is enabled in the Biomes O' Plenty config.
+     */
+    public static void debug(String format, Object... data)
+    {
+        if (BOPConfigurationMain.debugMode)
+        {
+            log(Level.INFO, "[Debug] " + format, data);
+        }
     }
 
     public static Logger getLogger()

@@ -87,7 +87,14 @@ public class BlockMud extends BOPBlock implements ISubLocalization
 	@Override
 	public String getUnlocalizedName(String baseName, ItemStack itemStack) 
 	{
-		return baseName + "." + mudTypes[itemStack.getItemDamage()];
+		int meta = itemStack.getItemDamage();
+
+		if (meta < 0 || meta >= mudTypes.length)
+		{
+			meta = 0;
+		}
+
+		return baseName + "." + mudTypes[meta];
 	}
 	
 	@Override

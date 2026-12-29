@@ -175,7 +175,14 @@ public class BlockBOPNewGrass extends BlockGrass implements ISubLocalization
 	@Override
 	public String getUnlocalizedName(String baseName, ItemStack itemStack) 
 	{
-		return baseName + "." + grassTypes[itemStack.getItemDamage()];
+		int meta = itemStack.getItemDamage();
+
+		if (meta < 0 || meta >= grassTypes.length)
+		{
+			meta = 0;
+		}
+
+		return baseName + "." + grassTypes[meta];
 	}
 	
 	@Override

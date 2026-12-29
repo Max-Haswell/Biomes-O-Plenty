@@ -135,9 +135,13 @@ public class BlockStoneFormations extends BOPBlockWorldDecor implements ISubLoca
 	@Override
 	public String getUnlocalizedName(String baseName, ItemStack itemStack) 
 	{
-		if(itemStack.getItemDamage() > 1) {
-			return null;
+		int meta = itemStack.getItemDamage();
+
+		if (meta < 0 || meta >= forms.length)
+		{
+			return baseName;
 		}
-		return baseName + "." + forms[itemStack.getItemDamage()];
+
+		return baseName + "." + forms[meta];
 	}
 }

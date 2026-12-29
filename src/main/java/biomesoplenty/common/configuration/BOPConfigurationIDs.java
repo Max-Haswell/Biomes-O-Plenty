@@ -30,7 +30,7 @@ public class BOPConfigurationIDs
 		}
 		catch (Exception e)
 		{
-			FMLLog.log(Level.ERROR, e, "Biomes O Plenty has had a problem loading its configuration");
+			FMLLog.log(Level.ERROR, "Biomes O Plenty has had a problem loading its configuration", e);
 		}
 		finally
 		{

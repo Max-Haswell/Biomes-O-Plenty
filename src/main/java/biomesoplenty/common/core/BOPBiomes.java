@@ -242,6 +242,8 @@ public class BOPBiomes
 		addBiomesToDictionary();
 		disableRivers();
 		addSpawnBiomes();
+
+		BOPLogger.debug("Biome registration finished (overworld, nether and end biomes are registered)");
 	}
 	
 	private static void registerBiomes()
@@ -549,8 +551,8 @@ public class BOPBiomes
 				}
 			}
 		}
-		
-		return null;
+
+		return biome;
 	}
 	
 	private static void disableRiver(BiomeGenBase biome)

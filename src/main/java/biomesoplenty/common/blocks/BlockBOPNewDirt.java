@@ -96,7 +96,14 @@ public class BlockBOPNewDirt extends BlockDirt implements ISubLocalization
     
     private String getBaseType(int meta)
     {
-    	return dirtTypes[(meta - (meta & 1)) / 2];
+    	int type = (meta - (meta & 1)) / 2;
+
+    	if (type < 0 || type >= dirtTypes.length)
+    	{
+    		type = 0;
+    	}
+
+    	return dirtTypes[type];
     }
     
     @Override

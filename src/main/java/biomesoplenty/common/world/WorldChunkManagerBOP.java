@@ -5,6 +5,7 @@ import java.util.Random;
 
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
 import biomesoplenty.common.configuration.BOPConfigurationMisc;
+import biomesoplenty.common.utils.BOPLogger;
 import biomesoplenty.common.world.layer.GenLayerBOP;
 import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.World;
@@ -33,12 +34,21 @@ public class WorldChunkManagerBOP extends WorldChunkManager
 {
 	public WorldChunkManagerBOP(World world)
 	{
-		super();
-		
-        GenLayer[] agenlayer = GenLayerBOP.initializeAllBiomeGenerators(world.getSeed(), world.getWorldInfo().getTerrainType());
-        agenlayer = getModdedBiomeGenerators(world.getWorldInfo().getTerrainType(), world.getSeed(), agenlayer);
-        ObfuscationReflectionHelper.setPrivateValue(WorldChunkManager.class, this, agenlayer[0], "genBiomes", "field_76944_d");
-        ObfuscationReflectionHelper.setPrivateValue(WorldChunkManager.class, this, agenlayer[1], "biomeIndexLayer", "field_76945_e");
+		// Start from the vanilla layout: if injecting our own layer chain fails for any reason we still
+		// have a fully usable chunk manager instead of a manager whose biome layers are null.
+		super(world.getSeed(), world.getWorldInfo().getTerrainType());
+
+		try
+		{
+			GenLayer[] agenlayer = GenLayerBOP.initializeAllBiomeGenerators(world.getSeed(), world.getWorldInfo().getTerrainType());
+			agenlayer = getModdedBiomeGenerators(world.getWorldInfo().getTerrainType(), world.getSeed(), agenlayer);
+			ObfuscationReflectionHelper.setPrivateValue(WorldChunkManager.class, this, agenlayer[0], "genBiomes", "field_76944_d");
+			ObfuscationReflectionHelper.setPrivateValue(WorldChunkManager.class, this, agenlayer[1], "biomeIndexLayer", "field_76945_e");
+		}
+		catch (Exception t)
+		{
+			BOPLogger.severe("Could not install the Biomes O' Plenty biome generators, falling back to the vanilla biome layout", t);
+		}
 	}
 	
     @Override
