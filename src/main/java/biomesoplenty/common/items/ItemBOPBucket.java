@@ -26,6 +26,7 @@ import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.fluids.ItemFluidContainer;
 import biomesoplenty.BiomesOPlenty;
 import biomesoplenty.api.content.BOPCFluids;
+import biomesoplenty.api.content.BOPCItems;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraftforge.fluids.IFluidTank;
