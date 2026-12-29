@@ -37,8 +37,10 @@ public class ItemMuddyArmor extends ItemArmor
 		
 		if (stack.getItem() == BOPCItems.leggingsMud)
 			return "biomesoplenty:textures/armor/mud_2.png";
-		
-		return null;
+
+		// The armour renderer feeds this straight into new ResourceLocation(...), so returning null
+		// crashes the client. Fall back to the body texture instead (same guard as ItemFlowerBand).
+		return "biomesoplenty:textures/armor/mud_1.png";
 	}
 
 	@Override

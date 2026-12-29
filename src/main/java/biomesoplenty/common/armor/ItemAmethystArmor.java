@@ -40,8 +40,10 @@ public class ItemAmethystArmor extends ItemArmor
 		
 		if (stack.getItem() == BOPCItems.leggingsAmethyst)
 			return "biomesoplenty:textures/armor/amethyst_2.png";
-		
-		return null;
+
+		// The armour renderer feeds this straight into new ResourceLocation(...), so returning null
+		// crashes the client. Fall back to the body texture instead (same guard as ItemFlowerBand).
+		return "biomesoplenty:textures/armor/amethyst_1.png";
 	}
 
 	@Override

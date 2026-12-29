@@ -299,6 +299,11 @@ public class BOPCrafting
 		OreDictionary.registerOre("stickWood", new ItemStack(BOPCBlocks.bamboo));
 		OreDictionary.registerOre("stickWood", new ItemStack(BOPCBlocks.plants, 1, 8));
 		
+		// BOP grass/dirt are full replacements for the vanilla blocks (saplings, flowers and most
+		// other mods check these two tags instead of comparing against Blocks.grass/dirt).
+		OreDictionary.registerOre("blockGrass", new ItemStack(BOPCBlocks.newBopGrass, 1, OreDictionary.WILDCARD_VALUE));
+		OreDictionary.registerOre("blockDirt", new ItemStack(BOPCBlocks.newBopDirt, 1, OreDictionary.WILDCARD_VALUE));
+
 		OreDictionary.registerOre("blockMeatRaw", new ItemStack(BOPCBlocks.flesh, 1, 0));
 		
 		OreDictionary.registerOre("foodMushroompowder", new ItemStack(BOPCItems.food, 1, 1));

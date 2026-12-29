@@ -51,6 +51,23 @@ public class BlockBOPFoliage extends BOPBlockWorldDecor implements IShearable
     
     public static ItemStack turnipSeedStack = new ItemStack(BOPCItems.turnipSeeds, 1);
 
+    /**
+     * This class is loaded from BOPBlocks.init(), which runs before BOPItems.init() has registered the
+     * turnip seeds, so the field above starts out as a stack with a null item. Without another mod that
+     * registers "seedTurnip" (OreDictionaryEventHandler only takes over foreign entries) nothing ever
+     * replaced it and koru (meta 12) dropped an item entity that could not be picked up or saved.
+     * Repair the stack on first use instead of relying on class-load order.
+     */
+    public static ItemStack getTurnipSeedStack()
+    {
+        if (turnipSeedStack == null || turnipSeedStack.getItem() == null)
+        {
+            turnipSeedStack = new ItemStack(BOPCItems.turnipSeeds, 1);
+        }
+
+        return turnipSeedStack;
+    }
+
 	public BlockBOPFoliage()
 	{
 		super(Material.plants);
@@ -137,7 +154,12 @@ public class BlockBOPFoliage extends BOPBlockWorldDecor implements IShearable
 
 			if (world.rand.nextInt(2) == 0) 
 			{
-				ret.add(turnipSeedStack.copy());
+				ItemStack seeds = getTurnipSeedStack();
+
+				if (seeds != null && seeds.getItem() != null)
+				{
+					ret.add(seeds.copy());
+				}
 			}
 			break;
 			
