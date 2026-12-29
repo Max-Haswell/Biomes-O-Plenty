@@ -19,6 +19,7 @@ import biomesoplenty.common.eventhandler.potions.PotionParalysisEventHandler;
 import biomesoplenty.common.eventhandler.potions.PotionPossessionEventHandler;
 import biomesoplenty.common.eventhandler.world.BiomeSizeEventHandler;
 import biomesoplenty.common.eventhandler.world.DecorationModificationEventHandler;
+import biomesoplenty.common.eventhandler.world.EndAmethystOreEventHandler;
 import biomesoplenty.common.eventhandler.world.MapGenEventHandler;
 import biomesoplenty.common.eventhandler.world.VillageMaterialEventHandler;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -47,6 +48,7 @@ public class BOPEventHandlers
 		MinecraftForge.TERRAIN_GEN_BUS.register(new BiomeSizeEventHandler());
 		MinecraftForge.TERRAIN_GEN_BUS.register(new VillageMaterialEventHandler());
 		MinecraftForge.TERRAIN_GEN_BUS.register(new MapGenEventHandler());
+		MinecraftForge.TERRAIN_GEN_BUS.register(new EndAmethystOreEventHandler());
 		MinecraftForge.EVENT_BUS.register(new LabelHandler());
 	}
 	

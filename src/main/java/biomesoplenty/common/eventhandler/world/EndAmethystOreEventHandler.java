@@ -1,0 +1,59 @@
+package biomesoplenty.common.eventhandler.world;
+
+import java.util.Random;
+
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.WorldGenMinable;
+import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import biomesoplenty.api.content.BOPCBlocks;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
+/**
+ * Generates Ender Amethyst ore in the End.
+ *
+ * The ore block exists in 1.7.10 (BOPCBlocks.gemOre, metadata 0) but this version of the mod never
+ * generated it anywhere, so Ender Amethyst - and with it the amethyst tools, the amethyst armour
+ * and the biome finder - could not be obtained in survival. Later versions of Biomes O' Plenty
+ * place the ore in the End, so the port does the same: veins of amethyst ore replace end stone.
+ */
+public class EndAmethystOreEventHandler
+{
+    /** Dimension id of the End. */
+    private static final int END_DIMENSION = 1;
+
+    private static final int VEINS_PER_CHUNK = 4;
+    private static final int VEIN_SIZE = 6;
+
+    /** The 1.7.10 end island is a thin slab roughly between y 40 and y 70. */
+    private static final int MIN_Y = 32;
+    private static final int MAX_Y = 60;
+
+    @SubscribeEvent
+    public void onDecorate(DecorateBiomeEvent.Post event)
+    {
+        World world = event.world;
+
+        if (world == null || world.isRemote) return;
+        if (world.provider.dimensionId != END_DIMENSION) return;
+
+        Block ore = BOPCBlocks.gemOre;
+
+        if (ore == null) return;
+
+        Random random = event.rand;
+
+        // Decoration of the chunk is finished here, so the end stone of the chunk is already in
+        // place and can be replaced. The event is only posted for chunks that are being generated,
+        // which gives the ore the same "new chunks only" behaviour as every other feature.
+        for (int i = 0; i < VEINS_PER_CHUNK; ++i)
+        {
+            int x = event.chunkX + random.nextInt(16);
+            int y = MIN_Y + random.nextInt(MAX_Y - MIN_Y);
+            int z = event.chunkZ + random.nextInt(16);
+
+            new WorldGenMinable(ore, VEIN_SIZE, Blocks.end_stone).generate(world, random, x, y, z);
+        }
+    }
+}
