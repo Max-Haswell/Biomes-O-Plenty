@@ -55,10 +55,19 @@ jobs:
       - name: Report build failure
         if: steps.build.outcome == 'failure'
         run: |
-          # GitHub keeps at most 10 annotations per step, so pack the log tail into one message
-          # (newlines are escaped as %0A, which is how annotation commands encode them).
-          PAYLOAD=$(tail -n 250 "$RUNNER_TEMP/build.log" | head -c 55000 | sed ':a;N;$!ba;s/\n/%0A/g' | sed 's/\r//g')
-          echo "::error title=gradle-log::${PAYLOAD}"
+          # GitHub truncates annotation messages (~4 KB), so keep only what identifies the failure.
+          {
+            echo "== java/gradle =="
+            java -version 2>&1 | head -2
+            ./gradlew --version 2>/dev/null | head -6
+            echo "== what went wrong =="
+            grep -n "What went wrong" -A 25 "$RUNNER_TEMP/build.log" | head -60
+            echo "== relevant lines =="
+            grep -inE "error|exception|could not|unable to|failed|unknown" "$RUNNER_TEMP/build.log" | head -25
+            echo "== tail =="
+            tail -n 15 "$RUNNER_TEMP/build.log"
+          } | head -c 3600 | sed ':a;N;$!ba;s/\n/%0A/g' | sed 's/\r//g' > "$RUNNER_TEMP/diag.txt"
+          echo "::error title=gradle-diag::$(cat "$RUNNER_TEMP/diag.txt")"
           exit 1
 
       - name: Collect artifacts

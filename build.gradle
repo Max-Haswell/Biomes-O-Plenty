@@ -91,28 +91,6 @@ jar {
     classifier = 'universal'
 }
 
-import net.minecraftforge.gradle.tasks.dev.ChangelogTask
-import net.minecraftforge.gradle.common.Constants
-import net.minecraftforge.gradle.delayed.*
-
-task createChangelog(type: ChangelogTask) {
-    def jobName = System.getenv('JOB_NAME')
-    def buildNumber = System.getenv('BUILD_NUMBER')
-
-    // Nothing to fetch outside of CI: skip instead of failing the local build.
-    onlyIf { jobName != null && buildNumber != null }
-
-    setServerRoot(new DelayedString(project, 'https://ci.jenkins.minecraftforge.net/'))
-    setJobName(new DelayedString(project, jobName ?: ''))
-    setAuthName(new DelayedString(project, System.getenv('JENKINS_USER') ?: 'console_script'))
-    // Credentials must never be committed. Provide them through the environment or -P.
-    setAuthPassword(new DelayedString(project, System.getenv('JENKINS_PASSWORD') ?: project.findProperty('jenkinsPassword') ?: ''))
-    setTargetBuild({buildNumber ?: ''})
-    setOutput(new DelayedFile(project, 'build/libs/' + project.getName() + '-' + project.version + '-changelog.txt'))
-}
-
-tasks.build.dependsOn('createChangelog')
-
 task sourceJar(type: Jar) {
     from sourceSets.main.allJava
     classifier = 'sources'
