@@ -60,9 +60,9 @@ jobs:
             java -version 2>&1 | head -2
             ./gradlew --version 2>/dev/null | head -6
             echo "== what went wrong =="
-            grep -n "What went wrong" -A 25 "$RUNNER_TEMP/build.log" | head -60
-            echo "== relevant lines =="
-            grep -inE "error|exception|could not|unable to|failed|unknown" "$RUNNER_TEMP/build.log" | head -25
+            grep -n "What went wrong" -A 14 "$RUNNER_TEMP/build.log" | head -30
+            echo "== causes =="
+            grep -nE "^Caused by|^\\s+> |ZipException|IOException|NoSuchFile" "$RUNNER_TEMP/build.log" | head -20
             echo "== tail =="
             tail -n 15 "$RUNNER_TEMP/build.log"
           } | head -c 3600 | sed ':a;N;$!ba;s/\n/%0A/g' | sed 's/\r//g' > "$RUNNER_TEMP/diag.txt"
