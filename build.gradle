@@ -4,6 +4,10 @@
 // longer exists and MCP data from retired services, so it cannot build anywhere any more.
 // RetroFuturaGradle (RFG) is the maintained replacement for 1.7.10 and works with modern Gradle/JDKs.
 
+// Requirements: Gradle 9.x running on JDK 25 (RFG 2.x is compiled for Java 25), while the mod
+// itself is compiled for Java 8 by the toolchain below.
+import org.gradle.jvm.toolchain.JvmVendorSpec
+
 plugins {
     id 'java'
     id 'com.gtnewhorizons.retrofuturagradle' version '2.0.10'

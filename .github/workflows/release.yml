@@ -6,7 +6,8 @@ name: Release
 #   * push a tag like v1, v1.0.1 …  -> build + publish the release for that tag
 #   * manual run (Actions -> Release -> Run workflow) -> build only, jar is kept as an artifact
 #
-# Gradle 8 runs on a modern JDK; RetroFuturaGradle provisions a Java 8 toolchain for the mod itself.
+# Gradle 9 runs on JDK 25 (RetroFuturaGradle 2.x is compiled for Java 25) and compiles the mod with a
+# Java 8 toolchain, which is what Minecraft 1.7.10 needs.
 
 on:
   push:
@@ -28,11 +29,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 (Gradle runtime)
+      - name: Set up JDK 25 (Gradle runtime)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
+
+      - name: Set up JDK 8 (mod toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Point Gradle back at JDK 25
+        run: echo "JAVA_HOME=${JAVA_HOME_25_X64}" >> "$GITHUB_ENV"
 
       - name: Cache Gradle downloads
         uses: actions/cache@v4
