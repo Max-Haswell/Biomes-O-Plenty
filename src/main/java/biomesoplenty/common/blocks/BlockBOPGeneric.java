@@ -30,7 +30,9 @@ public class BlockBOPGeneric extends Block
 	public BlockBOPGeneric(Material material, BlockType type)
 	{
 		super(material);
-		this.setHarvestLevel("pickaxe", 3, 7);
+		// These blocks have no subtypes: the old "metadata 7" entry never applied, so every generic
+		// block could be harvested by hand. Vanilla stone registers level 0 (any pickaxe).
+		this.setHarvestLevel("pickaxe", 0);
 		this.type = type;
 		
 		this.setCreativeTab(BiomesOPlenty.tabBiomesOPlenty);
@@ -159,28 +161,20 @@ public class BlockBOPGeneric extends Block
 		switch (type)
 		{
 		case BIOME_BLOCK:
-			for (BiomeGenBase biome : BiomeGenBase.getBiomeGenArray())
+			// The old code walked every registered biome and rolled the 1/75 chance for each of them,
+			// so the block nearly always dropped something and the essence usually belonged to a
+			// random biome instead of the one the block was broken in.
+			BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
+
+			if (biome != null && canDropBiomeEssence(biome) && world.rand.nextInt(75) == 0)
 			{
-			    if (biome != null)
-			    {
-			    	if (!areBiomesEqual(biome, BOPCBiomes.spectralGarden) && !areBiomesEqual(biome, BOPCBiomes.boneyard) && !areBiomesEqual(biome, BOPCBiomes.visceralHeap) && !areBiomesEqual(biome, BOPCBiomes.polarChasm) && !areBiomesEqual(biome, BOPCBiomes.undergarden) && 
-			    			!areBiomesEqual(biome, BOPCBiomes.corruptedSands) && !areBiomesEqual(biome, BOPCBiomes.phantasmagoricInferno) && !areBiomesEqual(biome, BOPCBiomes.lushRiver) && !areBiomesEqual(biome, BOPCBiomes.dryRiver) &&
-			    			!areBiomesEqual(biome, BiomeGenBase.beach) && !areBiomesEqual(biome, BiomeGenBase.coldBeach) && !areBiomesEqual(biome, BiomeGenBase.stoneBeach) && !areBiomesEqual(biome, BiomeGenBase.frozenOcean) && 
-			    			!areBiomesEqual(biome, BiomeGenBase.frozenRiver) && !areBiomesEqual(biome, BiomeGenBase.hell) && !areBiomesEqual(biome, BiomeGenBase.river) && !areBiomesEqual(biome, BiomeGenBase.sky) && 
-			    			!areBiomesEqual(biome, BiomeGenBase.ocean) && !areBiomesEqual(biome, BiomeGenBase.deepOcean))
-			    	{
-				        ItemStack biomeEssence = new ItemStack(BOPCItems.biomeEssence);
-	
-				        biomeEssence.setTagCompound(new NBTTagCompound());
-	
-				        biomeEssence.getTagCompound().setInteger("biomeID", biome.biomeID);
-				        
-				        if (world.rand.nextInt(75) == 0)
-				        {
-				        	this.dropBlockAsItem(world, x, y, z, biomeEssence);
-				        }
-			    	}
-			    }
+				ItemStack biomeEssence = new ItemStack(BOPCItems.biomeEssence);
+
+				biomeEssence.setTagCompound(new NBTTagCompound());
+
+				biomeEssence.getTagCompound().setInteger("biomeID", biome.biomeID);
+
+				this.dropBlockAsItem(world, x, y, z, biomeEssence);
 			}
 			break;
 			
@@ -188,6 +182,18 @@ public class BlockBOPGeneric extends Block
 			super.dropBlockAsItemWithChance(world, x, y, z, metadata, chance, fortune);
 			break;
 		}
+	}
+
+	/**
+	 * Biomes whose essence cannot be extracted: nether/end dimensions, rivers, beaches and oceans.
+	 */
+	private static boolean canDropBiomeEssence(BiomeGenBase biome)
+	{
+		return !areBiomesEqual(biome, BOPCBiomes.spectralGarden) && !areBiomesEqual(biome, BOPCBiomes.boneyard) && !areBiomesEqual(biome, BOPCBiomes.visceralHeap) && !areBiomesEqual(biome, BOPCBiomes.polarChasm) && !areBiomesEqual(biome, BOPCBiomes.undergarden) &&
+				!areBiomesEqual(biome, BOPCBiomes.corruptedSands) && !areBiomesEqual(biome, BOPCBiomes.phantasmagoricInferno) && !areBiomesEqual(biome, BOPCBiomes.lushRiver) && !areBiomesEqual(biome, BOPCBiomes.dryRiver) &&
+				!areBiomesEqual(biome, BiomeGenBase.beach) && !areBiomesEqual(biome, BiomeGenBase.coldBeach) && !areBiomesEqual(biome, BiomeGenBase.stoneBeach) && !areBiomesEqual(biome, BiomeGenBase.frozenOcean) &&
+				!areBiomesEqual(biome, BiomeGenBase.frozenRiver) && !areBiomesEqual(biome, BiomeGenBase.hell) && !areBiomesEqual(biome, BiomeGenBase.river) && !areBiomesEqual(biome, BiomeGenBase.sky) &&
+				!areBiomesEqual(biome, BiomeGenBase.ocean) && !areBiomesEqual(biome, BiomeGenBase.deepOcean);
 	}
 
 	@Override

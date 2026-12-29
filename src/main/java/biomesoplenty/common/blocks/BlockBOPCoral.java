@@ -197,20 +197,24 @@ public class BlockBOPCoral extends BOPBlock
 	@Override
 	public IIcon getIcon(int side, int meta)
 	{
-		if (meta < 8 || meta >= coral.length + 8) meta = 8;
-		
 		return textures[getMetaIndex(meta)];
 	}
 	
 	public String getCoralType(int meta)
 	{
-		if (meta < 8 || meta >= coral.length + 8) meta = 8;
-		
 		return coral[getMetaIndex(meta)];
 	}
 	
 	public int getMetaIndex(int meta)
 	{
+		// Coral metadata is 8-based and every category only owns its own slice of the texture array
+		// (CAT1: 8-15 -> 0-7, CAT2: 8 -> 8). The old check used the length of the whole array, so
+		// CAT2 with any metadata above 8 indexed past the end of "textures"/"coral".
+		if (meta < 8 || meta >= getCategorySize() + 8)
+		{
+			meta = 8;
+		}
+
 		return (meta - 8) + category.ordinal() * 8;
 	}
 	
