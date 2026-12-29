@@ -61,6 +61,20 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
+      - name: Resolve release tag
+        run: |
+          if [ "${{ inputs.publish_to }}" != "" ]; then
+            TAG="${{ inputs.publish_to }}"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            # Manual runs on a branch: the branch name contains '/', which is not a valid file name.
+            TAG="run${GITHUB_RUN_NUMBER}"
+          fi
+
+          echo "RELEASE_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "Release tag for this build: ${TAG}"
+
       - name: Validate version tag
         if: startsWith(github.ref, 'refs/tags/')
         run: |
@@ -107,7 +121,7 @@ jobs:
 
           # Releases ship as Biomes.O.Plenty-v<N>.jar (+ -universal / -sources / -deobf).
           # The Gradle output still carries the Minecraft version in its name, so rename here.
-          TAG="${{ inputs.publish_to != '' && inputs.publish_to || github.ref_name }}"
+          TAG="${RELEASE_TAG}"
 
           mkdir -p release-assets
 
@@ -145,7 +159,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          TAG="${{ inputs.publish_to != '' && inputs.publish_to || github.ref_name }}"
+          TAG="${RELEASE_TAG}"
           TITLE="Biomes O' Plenty - ${TAG}"
           NOTES="$RUNNER_TEMP/notes.md"
 
