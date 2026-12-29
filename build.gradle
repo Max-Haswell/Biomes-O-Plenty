@@ -61,7 +61,8 @@ minecraft {
 // add some stuff to the version
 // CI provides BUILD_NUMBER; local builds used to end up with a literal "null" suffix which broke
 // artifact names and dependency caches, so the suffix is only appended when it is really known.
-def buildNumber = System.getenv('BUILD_NUMBER') ?: project.findProperty('buildNumber')
+// Gradle 2.10 has no project.findProperty(), use hasProperty/getProperty instead.
+def buildNumber = System.getenv('BUILD_NUMBER') ?: (project.hasProperty('buildNumber') ? project.buildNumber : null)
 version = buildNumber ? "${config.minecraft_version}-${config.mod_version}.${buildNumber}" : "${config.minecraft_version}-${config.mod_version}"
 
 processResources {
