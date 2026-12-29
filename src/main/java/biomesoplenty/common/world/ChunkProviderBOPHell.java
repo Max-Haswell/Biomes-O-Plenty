@@ -24,6 +24,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.MapGenBase;
 import net.minecraft.world.gen.MapGenCavesHell;
+import net.minecraft.world.gen.NoiseGenerator;
 import net.minecraft.world.gen.NoiseGeneratorOctaves;
 import net.minecraft.world.gen.feature.WorldGenAbstractTree;
 import net.minecraft.world.gen.feature.WorldGenBigMushroom;
@@ -82,18 +83,18 @@ public class ChunkProviderBOPHell implements IChunkProvider
 
 		// Let other mods (terrain generators, optimisers) replace the noise generators, the same way
 		// the vanilla nether provider does. This used to be commented out.
-		NoiseGeneratorOctaves[] noiseGens = {netherNoiseGen1, netherNoiseGen2, netherNoiseGen3, slowsandGravelNoiseGen, netherrackExculsivityNoiseGen, netherNoiseGen6, netherNoiseGen7};
+		NoiseGenerator[] noiseGens = {netherNoiseGen1, netherNoiseGen2, netherNoiseGen3, slowsandGravelNoiseGen, netherrackExculsivityNoiseGen, netherNoiseGen6, netherNoiseGen7};
 		noiseGens = TerrainGen.getModdedNoiseGenerators(par1World, hellRNG, noiseGens);
 
 		if (noiseGens != null)
 		{
-			netherNoiseGen1 = noiseGens[0];
-			netherNoiseGen2 = noiseGens[1];
-			netherNoiseGen3 = noiseGens[2];
-			slowsandGravelNoiseGen = noiseGens[3];
-			netherrackExculsivityNoiseGen = noiseGens[4];
-			netherNoiseGen6 = noiseGens[5];
-			netherNoiseGen7 = noiseGens[6];
+			netherNoiseGen1 = (NoiseGeneratorOctaves) noiseGens[0];
+			netherNoiseGen2 = (NoiseGeneratorOctaves) noiseGens[1];
+			netherNoiseGen3 = (NoiseGeneratorOctaves) noiseGens[2];
+			slowsandGravelNoiseGen = (NoiseGeneratorOctaves) noiseGens[3];
+			netherrackExculsivityNoiseGen = (NoiseGeneratorOctaves) noiseGens[4];
+			netherNoiseGen6 = (NoiseGeneratorOctaves) noiseGens[5];
+			netherNoiseGen7 = (NoiseGeneratorOctaves) noiseGens[6];
 		}
 	}
 
