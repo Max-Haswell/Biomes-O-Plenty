@@ -574,17 +574,17 @@ public class BOPBiomes
 	{
 		for (String[] overriddenBiomeName : overriddenBiomeNames)
 		{
-			Field field = BOPReflectionHelper.removeFinal(BiomeGenBase.class, null, overriddenBiomeName);
-			
 			try
 			{
+				// Field lookup is inside the guard: a missing/renamed vanilla field must not abort startup
+				Field field = BOPReflectionHelper.removeFinal(BiomeGenBase.class, null, overriddenBiomeName);
 				BiomeGenBase biomeToOverride = (BiomeGenBase)field.get(null);
 
 				if (biomeToOverride != null)
 				{
 					BiomeGenBase newBiome = BOPBiomeManager.createBiome(biomeClass, biomeToOverride.biomeName, biomeToOverride.biomeID);
 
-					if (newBiome != null && BOPConfigurationBiomeGen.config.get("Vanilla Biomes To Override", biomeToOverride.biomeName, true).getBoolean(false))
+					if (newBiome != null && BOPConfigurationBiomeGen.config.get("Vanilla Biomes To Override", biomeToOverride.biomeName, true).getBoolean(true))
 					{
 						field.set(null, newBiome);
 

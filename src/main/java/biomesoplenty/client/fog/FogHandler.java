@@ -64,7 +64,7 @@ public class FogHandler
 		}
 	}
 
-    private static double fogX, fogZ;
+    private static int fogX, fogZ;
 
     private static boolean fogInit;
     private static float fogFarPlaneDistance;
@@ -143,8 +143,8 @@ public class FogHandler
 		float farPlaneDistanceScaleBiome = (0.1f * (1 - fpDistanceBiomeFogAvg) + 0.75f * fpDistanceBiomeFogAvg);
 		float farPlaneDistanceScale = (farPlaneDistanceScaleBiome * weightBiomeFog + 0.75f * weightDefault) / weightMixed;
 
-		fogX = entity.posX;
-		fogZ = entity.posZ;
+		fogX = playerX;
+		fogZ = playerZ;
         fogFarPlaneDistance = Math.min(farPlaneDistance, event.farPlaneDistance);
 
 		renderFog(event.fogMode, fogFarPlaneDistance, farPlaneDistanceScale);

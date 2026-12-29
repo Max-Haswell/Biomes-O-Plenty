@@ -54,7 +54,7 @@ public class EntityMagicTreeFX extends EntityFX
             f = 1.0F;
         }
 
-        particleScale = particleScale * f;
+        particleScale = magicTreeParticleScale * f;
 
         tessellator.draw();
         GL11.glPushMatrix();

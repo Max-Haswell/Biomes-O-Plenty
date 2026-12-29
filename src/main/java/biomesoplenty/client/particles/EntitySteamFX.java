@@ -54,7 +54,7 @@ public class EntitySteamFX extends EntityFX
 			f = 1.0F;
 		}
 
-		particleScale = particleScale * f;
+		particleScale = steamParticleScale * f;
 
 		tessellator.draw();
 		GL11.glPushMatrix();

@@ -58,7 +58,7 @@ public class EntityPixieTrailFX extends EntityFX
             f = 1.0F;
         }
 
-        particleScale = particleScale * f;
+        particleScale = pixieTrailParticleScale * f;
 
         tessellator.draw();
         GL11.glPushMatrix();
