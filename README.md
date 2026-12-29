@@ -50,10 +50,10 @@ The release contains four jars; `BiomesOPlenty-<minecraft>-<mod_version>.jar` is
 
 | jar | what it is |
 | --- | --- |
-| `BiomesOPlenty-1.7.10-v1.jar` | the mod, reobfuscated for the live game |
-| `BiomesOPlenty-1.7.10-v1-universal.jar` | development jar (deobfuscated names, for dev environments) |
-| `BiomesOPlenty-1.7.10-v1-sources.jar` | sources |
-| `BiomesOPlenty-1.7.10-v1-deobf.jar` | classes with MCP names, for debugging/IDE work |
+| `BiomesOPlenty-<minecraft>-<mod_version>.jar` | the mod, reobfuscated for the live game |
+| `BiomesOPlenty-<minecraft>-<mod_version>-universal.jar` | development jar (deobfuscated names, for dev environments) |
+| `BiomesOPlenty-<minecraft>-<mod_version>-sources.jar` | sources |
+| `BiomesOPlenty-<minecraft>-<mod_version>-deobf.jar` | classes with MCP names, for debugging/IDE work |
 
 ## Repository checks
 
