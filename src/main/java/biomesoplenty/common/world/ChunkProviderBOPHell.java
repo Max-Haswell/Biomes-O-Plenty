@@ -94,7 +94,7 @@ public class ChunkProviderBOPHell implements IChunkProvider
 			netherrackExculsivityNoiseGen = noiseGens[4];
 			netherNoiseGen6 = noiseGens[5];
 			netherNoiseGen7 = noiseGens[6];
-		}*/
+		}
 	}
 
 	/**
