@@ -55,11 +55,10 @@ jobs:
       - name: Report build failure
         if: steps.build.outcome == 'failure'
         run: |
-          echo "Gradle failed; surfacing the tail of the log as annotations."
-          tail -n 120 "$RUNNER_TEMP/build.log" | while IFS= read -r line; do
-            echo "::error title=gradle::${line}"
-          done
-          echo "Gradle failed, see the annotations above."
+          # GitHub keeps at most 10 annotations per step, so pack the log tail into one message
+          # (newlines are escaped as %0A, which is how annotation commands encode them).
+          PAYLOAD=$(tail -n 250 "$RUNNER_TEMP/build.log" | head -c 55000 | sed ':a;N;$!ba;s/\n/%0A/g' | sed 's/\r//g')
+          echo "::error title=gradle-log::${PAYLOAD}"
           exit 1
 
       - name: Collect artifacts
