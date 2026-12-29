@@ -42,6 +42,10 @@ public class UseHoeEventHandler
 
 		if (result)
 		{
+			// Tell Forge (and ItemHoe) that the block was handled: without ALLOW the vanilla hoe
+			// runs afterwards and replaces the BOP farmland with vanilla farmland.
+			event.setResult(Result.ALLOW);
+
 			if (!event.entityPlayer.capabilities.isCreativeMode)
 			{
 				event.current.damageItem(1, event.entityLiving);

@@ -21,6 +21,10 @@ public class TemptEventHandler
 	{
 		Entity entity = event.entity;
 
+		// The event also fires on the client; adding AI tasks there duplicates work and the task
+		// list grows every time the entity is re-added (chunk reload, dimension change).
+		if (event.world.isRemote) return;
+
 		if (!(entity instanceof EntityLiving))
 			return;
 

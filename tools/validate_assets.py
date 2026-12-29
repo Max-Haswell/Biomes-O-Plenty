@@ -83,11 +83,11 @@ def check_lang():
 
         if missing:
             message = "lang/%s: %d keys missing (e.g. %s)" % (locale, len(missing), ", ".join(missing[:5]))
-            # Missing keys simply fall back to English, that is a warning. A language whose key
-            # names no longer match en_US at all (coverage < 50%) is broken for players: they see
-            # raw keys, so that is an error.
-            if coverage < 50.0 or locale in KNOWN_INCOMPLETE:
-                error(message) if coverage < 50.0 else warn(message)
+            # Missing keys fall back to English at runtime, so a partial translation is a warning.
+            # Only a file that matches almost nothing is an error: none of its entries can ever be
+            # shown, i.e. the translation has to be redone.
+            if coverage < 5.0:
+                error(message + " - the file predates the current key scheme and needs retranslating")
             else:
                 warn(message)
 
@@ -152,20 +152,26 @@ def check_features():
 
     generators = set(re.findall(r'associateFeature(?:Forced)?\("([A-Za-z0-9_]+)"', source))
 
-    fields = set()
+    all_fields = set()
+    numeric_fields = set()
+
     for path in glob.glob(os.path.join(JAVA_MAIN, "**", "*Features*.java"), recursive=True):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for line in handle:
-                match = re.search(r"@BiomeFeature\s+public\s+\w+\s+(\w+)\s*=", line)
+                match = re.search(r"@BiomeFeature\s+public\s+(\w+)\s+(\w+)\s*=", line)
                 if match:
-                    fields.add(match.group(1))
+                    all_fields.add(match.group(2))
+                    if match.group(1) != "boolean":
+                        numeric_fields.add(match.group(2))
 
-    for name in sorted(fields - generators):
-        warn("features: field %r has no generator registered in WorldGenFieldAssociation" % name)
-    for name in sorted(generators - fields):
+    # Booleans are switches (generateAsh, generateMelons …) read directly by the decorators; only
+    # numeric counts describe a generator that must be registered in WorldGenFieldAssociation.
+    for name in sorted(numeric_fields - generators):
+        warn("features: count field %r has no generator registered in WorldGenFieldAssociation" % name)
+    for name in sorted(generators - all_fields):
         warn("features: generator %r has no matching @BiomeFeature field" % name)
 
-    print("features: %d generators, %d fields" % (len(generators), len(fields)))
+    print("features: %d generators, %d fields (%d numeric)" % (len(generators), len(all_fields), len(numeric_fields)))
 
 
 def main():

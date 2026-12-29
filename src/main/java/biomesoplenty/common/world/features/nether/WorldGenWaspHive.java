@@ -59,19 +59,19 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 			int honeychance = rand.nextInt(2);
 
 			//Top
-			generateHiveCubeSmall(world, x, y + cubeno, z, (baseHeight - 11) + (cubeno * 2), (baseWidth - 1) + cubeno, cubeno, chance, meta);
+			generateHiveCubeSmall(world, rand, x, y + cubeno, z, (baseHeight - 11) + (cubeno * 2), (baseWidth - 1) + cubeno, cubeno, chance, meta);
 
 			//Middle
-			generateHiveCube(world, x, (y - 2) + cubeno, z, baseHeight + (cubeno * 2), baseWidth + cubeno, cubeno, chance, honeychance, meta);
+			generateHiveCube(world, rand, x, (y - 2) + cubeno, z, baseHeight + (cubeno * 2), baseWidth + cubeno, cubeno, chance, honeychance, meta);
 
 			//Bottom
-			generateHiveCubeSmall(world, x, (y - (baseHeight + 6)) + cubeno, z, (baseHeight - 10) + (cubeno * 2), (baseWidth - 1) + cubeno, cubeno, chance, meta);
+			generateHiveCubeSmall(world, rand, x, (y - (baseHeight + 6)) + cubeno, z, (baseHeight - 10) + (cubeno * 2), (baseWidth - 1) + cubeno, cubeno, chance, meta);
 
 			//Bottom 2
-			generateHiveCubeSmall(world, x, (y - (baseHeight + 7)) + cubeno, z, (baseHeight - 9) + (cubeno * 2), (baseWidth - 2) + cubeno, cubeno, chance, meta);
+			generateHiveCubeSmall(world, rand, x, (y - (baseHeight + 7)) + cubeno, z, (baseHeight - 9) + (cubeno * 2), (baseWidth - 2) + cubeno, cubeno, chance, meta);
 
 			//Bottom 3
-			generateHiveCubeSmall(world, x, (y - (baseHeight + 9)) + cubeno, z, (baseHeight - 9) + (cubeno * 2), (baseWidth - 4) + cubeno, cubeno, chance, meta);
+			generateHiveCubeSmall(world, rand, x, (y - (baseHeight + 9)) + cubeno, z, (baseHeight - 9) + (cubeno * 2), (baseWidth - 4) + cubeno, cubeno, chance, meta);
 
 			spawnWasps(world, rand, x, y, z);
 
@@ -86,7 +86,11 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 	@Override
     public void setupGeneration(World world, Random random, BOPBiome biome, String featureName, int x, int z)
     {
-		 for (int i = 0; i < (Integer)biome.theBiomeDecorator.bopFeatures.getFeature(featureName); ++i)
+		 if (!biome.theBiomeDecorator.bopFeatures.hasFeature(featureName)) return;
+
+		 int count = biome.theBiomeDecorator.bopFeatures.getIntFeature(featureName);
+
+		 for (int i = 0; i < count; ++i)
 		 {
 			 int j = random.nextInt(4);
 
@@ -101,7 +105,7 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 		 }
     }
 
-	public void generateHiveCube(World world, int origx, int origy, int origz, int height, int width, int cubeno, float chance, int honeychance, int meta)
+	public void generateHiveCube(World world, Random rand, int origx, int origy, int origz, int height, int width, int cubeno, float chance, int honeychance, int meta)
 	{
 		for (int hLayer = 0; hLayer < height; hLayer++)
 		{     
@@ -109,8 +113,8 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 			{
 				for (int j = -width; j < width; j++)
 				{
-					if ((hLayer == 0 || hLayer == (height - 1)) && (world.rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, meta, 2); 
-					else if ((i == -width || i == (width - 1) || j == -width || j == (width - 1)) && (world.rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, meta, 2);
+					if ((hLayer == 0 || hLayer == (height - 1)) && (rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, meta, 2); 
+					else if ((i == -width || i == (width - 1) || j == -width || j == (width - 1)) && (rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, meta, 2);
 
 					if (hLayer > (height / 2))
 					{
@@ -151,7 +155,7 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 		}
 	}
 
-	public void generateHiveCubeSmall(World world, int origx, int origy, int origz, int height, int width, int cubeno, float chance, int meta)
+	public void generateHiveCubeSmall(World world, Random rand, int origx, int origy, int origz, int height, int width, int cubeno, float chance, int meta)
 	{
 		for (int hLayer = 0; hLayer < height; hLayer++)
 		{     
@@ -159,8 +163,8 @@ public class WorldGenWaspHive extends WorldGeneratorBOP
 			{
 				for (int j = -width; j < width; j++)
 				{
-					if ((hLayer == 0 || hLayer == (height - 1)) && (world.rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, 1, 2); 
-					else if ((i == -width || i == (width - 1) || j == -width || j == (width - 1)) && (world.rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, 1, 2);
+					if ((hLayer == 0 || hLayer == (height - 1)) && (rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, 1, 2); 
+					else if ((i == -width || i == (width - 1) || j == -width || j == (width - 1)) && (rand.nextFloat() <= chance)) world.setBlock(origx + i, origy - hLayer, origz + j, BOPCBlocks.hive, 1, 2);
 				}
 			}
 		}

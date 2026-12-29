@@ -35,11 +35,10 @@ public class DyeEventHandler
 
 					if (i != entitywolf.getCollarColor())
 					{
-						entitywolf.setCollarColor(i)
-						;
-						if (!event.entityPlayer.capabilities.isCreativeMode)
+						if (!player.worldObj.isRemote)
 						{
-							--itemstack.stackSize;
+							entitywolf.setCollarColor(i);
+							consumeDye(player, itemstack);
 						}
 
 						event.setResult(Result.ALLOW);
@@ -51,17 +50,32 @@ public class DyeEventHandler
 
 					if (!entitysheep.getSheared() && entitysheep.getFleeceColor() != i)
 					{
-						entitysheep.setFleeceColor(i);
-
-						if (!event.entityPlayer.capabilities.isCreativeMode)
+						if (!player.worldObj.isRemote)
 						{
-							--itemstack.stackSize;
+							entitysheep.setFleeceColor(i);
+							consumeDye(player, itemstack);
 						}
-					}
 
-					event.setResult(Result.ALLOW);
+						event.setResult(Result.ALLOW);
+					}
 				}
 			}
+		}
+	}
+
+	/**
+	 * Uses one item of the stack on the server and clears the slot when it runs out, otherwise a
+	 * size-0 stack stays in the inventory (a ghost slot the player cannot get rid of).
+	 */
+	private void consumeDye(EntityPlayer player, ItemStack itemstack)
+	{
+		if (player.capabilities.isCreativeMode) return;
+
+		--itemstack.stackSize;
+
+		if (itemstack.stackSize <= 0)
+		{
+			player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
 		}
 	}
 
