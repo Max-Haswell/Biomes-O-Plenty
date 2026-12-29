@@ -12,7 +12,7 @@
     "screenshots": [],
     "parent": "",
     "requiredMods": [],
-    "dependencies": [],
+    "dependencies": ["required-after:Forge@[10.13.4.1566,)", "after:Natura"],
     "dependants": [],
-    "useDependencyInformation": "false"
+    "useDependencyInformation": "true"
 }]

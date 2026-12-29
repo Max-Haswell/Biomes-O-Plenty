@@ -38,7 +38,7 @@ public class DecorationModificationEventHandler
 	        {
 	        	if (event.type == Decorate.EventType.PUMPKIN)
 	        	{
-	        		if (!(Boolean)bopBiome.theBiomeDecorator.bopFeatures.getFeature("generatePumpkins"))
+	        		if (!bopBiome.theBiomeDecorator.bopFeatures.getBooleanFeature("generatePumpkins"))
 	        		{
 	        			event.setResult(Result.DENY);
 	        		}

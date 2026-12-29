@@ -19,7 +19,7 @@ public class BOPBiome<T extends BOPBiomeDecorator> extends BiomeGenBase
 		} 
 		catch (Exception e) 
 		{
-			throw new RuntimeException();
+			throw new RuntimeException("Unable to instantiate biome decorator " + clazz.getName(), e);
 		} 
 		
 		this.flowers.clear();

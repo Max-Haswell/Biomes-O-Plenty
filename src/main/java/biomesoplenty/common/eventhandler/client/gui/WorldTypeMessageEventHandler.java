@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import biomesoplenty.client.gui.WorldTypeMessageGUI;
+import biomesoplenty.common.utils.BOPLogger;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -34,9 +35,10 @@ public class WorldTypeMessageEventHandler
                 {
                     event.gui = new WorldTypeMessageGUI(event.gui, nameHashFile, nameHash);
                 }
-            } catch (IOException e)
+            }
+            catch (IOException e)
             {
-                e.printStackTrace();
+                BOPLogger.warning("Unable to read the Biomes O' Plenty startup warning marker file " + nameHashFile, e);
             }
 
             MinecraftForge.EVENT_BUS.unregister(instance);

@@ -1,0 +1,16 @@
+Biomes O' Plenty
+================
+
+Copyright (c) Adubbz, Amnet, Forstride, ted80 and contributors.
+
+The content of this repository (code, textures, sounds, localisations, world generation data) is
+licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
+License (CC BY-NC-ND 4.0):
+
+    https://creativecommons.org/licenses/by-nc-nd/4.0/
+    https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
+
+You are free to share (copy and redistribute) the material for non-commercial purposes, as long as
+you give appropriate credit and do not distribute modified material.
+
+Third-party components bundled with the project keep their own licenses; see NOTICE.txt.

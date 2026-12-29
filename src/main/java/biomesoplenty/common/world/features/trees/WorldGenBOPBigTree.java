@@ -14,7 +14,8 @@ public class WorldGenBOPBigTree extends WorldGenAbstractTree
 {
 	static final byte[] otherCoordPairs = new byte[] {(byte)2, (byte)0, (byte)0, (byte)1, (byte)2, (byte)1};
 
-	Random rand = new Random();
+	/** Chunk RNG, assigned at the start of every {@link #generate} call. */
+	Random rand;
 
 	World worldObj;
 	int[] basePos = new int[] {0, 0, 0};
@@ -458,8 +459,11 @@ public class WorldGenBOPBigTree extends WorldGenAbstractTree
 	public boolean generate(World par1World, Random par2Random, int par3, int par4, int par5)
 	{
 		this.worldObj = par1World;
-		long l = par2Random.nextLong();
-		this.rand.setSeed(l);
+		// Use the chunk RNG that world generation passes in. A private Random instance made the
+		// result depend on shared generator state (and broke seed reproducibility).
+		this.rand = par2Random;
+		// heightLimit is scratch state; recompute it per tree instead of inheriting the previous one.
+		this.heightLimit = 0;
 		this.basePos[0] = par3;
 		this.basePos[1] = par4;
 		this.basePos[2] = par5;

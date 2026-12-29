@@ -582,7 +582,7 @@ public class BOPBiomes
 				{
 					BiomeGenBase newBiome = BOPBiomeManager.createBiome(biomeClass, biomeToOverride.biomeName, biomeToOverride.biomeID);
 
-					if (BOPConfigurationBiomeGen.config.get("Vanilla Biomes To Override", biomeToOverride.biomeName, true).getBoolean(false))
+					if (newBiome != null && BOPConfigurationBiomeGen.config.get("Vanilla Biomes To Override", biomeToOverride.biomeName, true).getBoolean(false))
 					{
 						field.set(null, newBiome);
 						BiomeGenBase.getBiomeGenArray()[biomeToOverride.biomeID] = newBiome;
@@ -591,7 +591,7 @@ public class BOPBiomes
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				BOPLogger.severe("Unable to override vanilla biome " + (overriddenBiomeName.length > 0 ? overriddenBiomeName[0] : "unknown"), e);
 			}
 		}
 	}

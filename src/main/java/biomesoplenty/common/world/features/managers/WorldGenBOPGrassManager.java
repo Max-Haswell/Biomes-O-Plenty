@@ -21,7 +21,7 @@ public class WorldGenBOPGrassManager extends WorldGeneratorBOP
         {
             if (biomeFeatures.weightedGrassGen != null && !biomeFeatures.weightedGrassGen.isEmpty())
             {
-            	WorldGenerator grassGenerator = BOPBiomeDecorator.getRandomWeightedWorldGenerator(biomeFeatures.weightedGrassGen);
+            	WorldGenerator grassGenerator = BOPBiomeDecorator.getRandomWeightedWorldGenerator(biomeFeatures.weightedGrassGen, random);
 
                 return grassGenerator.generate(world, random, x, y, z);
             }
@@ -35,7 +35,7 @@ public class WorldGenBOPGrassManager extends WorldGeneratorBOP
     {
         this.biomeFeatures = biome.theBiomeDecorator.bopFeatures;
 
-        for (int i = 0; i < (Integer)biomeFeatures.getFeature(featureName); ++i)
+        for (int i = 0; i < biomeFeatures.getIntFeature(featureName); ++i)
         {
             int randX = x + random.nextInt(16) + 8;
             int randZ = z + random.nextInt(16) + 8;

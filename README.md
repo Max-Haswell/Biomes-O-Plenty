@@ -2,6 +2,35 @@
 
 Biomes O' Plenty is licensed under a [Creative Commons Attribution-NonCommercial-NoDerivs 4.0 Unported License](http://creativecommons.org/licenses/by-nc-nd/4.0/deed.en_US).
 
+## Building
+
+Requirements: JDK 7 (the toolchain is pinned to Minecraft 1.7.10 / ForgeGradle 1.2) and network access
+to the Forge Maven repositories.
+
+    ./gradlew build
+
+CI-only steps are skipped automatically for local builds:
+
+* `createChangelog` runs only when `JOB_NAME` and `BUILD_NUMBER` are set (Jenkins). It reads its
+  credentials from `JENKINS_USER` / `JENKINS_PASSWORD` (or `-PjenkinsPassword=...`); nothing is
+  hard-coded in `build.gradle` any more.
+* The artifact version gets a `.${BUILD_NUMBER}` suffix only when that variable exists, so a local
+  build is `1.7.10-2.1.0` instead of `1.7.10-2.1.0.null`.
+* Publishing to CurseForge needs `curse_api_key` (environment) or `-PcurseApiKey=...`.
+
+The ForgeGradle version can be pinned explicitly with `-PforgeGradleVersion=...`.
+
+## Repository checks
+
+There is no automated test suite; the following script performs the static checks that are otherwise
+only noticed while playing:
+
+    python3 tools/validate_assets.py
+
+It reports localisation drift (missing/stale keys per language), icons and textures referenced from
+code without a matching asset, and `@BiomeFeature` fields without a registered world generator.
+Pass `--strict` to make warnings fail the run (useful in CI).
+
 ## Authors 
 
 - **Adubbz** - "Madman" - General, Technical, Mod Compatibility

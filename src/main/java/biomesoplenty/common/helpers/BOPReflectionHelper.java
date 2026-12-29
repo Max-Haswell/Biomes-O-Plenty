@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 import cpw.mods.fml.common.ObfuscationReflectionHelper;
+import biomesoplenty.common.utils.BOPLogger;
 import cpw.mods.fml.relauncher.CoreModManager;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 
@@ -21,7 +22,7 @@ public class BOPReflectionHelper
     	}
     	catch (Exception e)
     	{
-    		e.printStackTrace();
+    		BOPLogger.warning("Unable to remove final modifier from field " + field.getName() + " of " + classToAccess.getName(), e);
     	}
     	
     	return field;
@@ -41,7 +42,7 @@ public class BOPReflectionHelper
     	}
     	catch (Exception e)
     	{
-    		e.printStackTrace();
+    		BOPLogger.warning("Unable to set private final field " + field.getName() + " of " + classToAccess.getName(), e);
     	}
     }
 }

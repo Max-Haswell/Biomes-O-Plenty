@@ -38,6 +38,11 @@ import biomesoplenty.common.world.features.nether.WorldGenBoneSpine;
 import biomesoplenty.common.world.features.nether.WorldGenGrave;
 import biomesoplenty.common.world.features.nether.WorldGenLakesNether;
 import biomesoplenty.common.world.features.nether.WorldGenWaspHive;
+import biomesoplenty.common.utils.BOPLogger;
+import biomesoplenty.common.biome.decoration.EndBiomeFeatures;
+import biomesoplenty.common.biome.decoration.NetherBiomeFeatures;
+import biomesoplenty.common.biome.decoration.OverworldBiomeFeatures;
+import biomesoplenty.api.biome.BiomeFeatures;
 import biomesoplenty.common.world.forcedgenerators.LakesForcedGenerator;
 import biomesoplenty.common.world.forcedgenerators.MelonForcedGenerator;
 import biomesoplenty.common.world.forcedgenerators.SpringForcedGenerator;
@@ -50,6 +55,42 @@ public class WorldGenFieldAssociation
     {
         associateFeatures();
         associateFeaturesForced();
+        validateFeatureCoverage();
+    }
+
+    /**
+     * Every {@code @BiomeFeature} field must have a generator registered here, otherwise the field
+     * is silently ignored during decoration. Report the mismatch at startup instead of letting it
+     * turn into "this feature just does not generate" bug reports.
+     */
+    public static void validateFeatureCoverage()
+    {
+        validateFeatureCoverage(OverworldBiomeFeatures.class);
+        validateFeatureCoverage(NetherBiomeFeatures.class);
+        validateFeatureCoverage(EndBiomeFeatures.class);
+    }
+
+    private static void validateFeatureCoverage(Class<? extends BiomeFeatures> featuresClass)
+    {
+        BiomeFeatures features;
+
+        try
+        {
+            features = featuresClass.newInstance();
+        }
+        catch (Exception e)
+        {
+            BOPLogger.severe("Unable to inspect biome features class " + featuresClass.getName(), e);
+            return;
+        }
+
+        for (String featureName : features.getFeatureNames())
+        {
+            if (!featureMap.containsKey(featureName))
+            {
+                BOPLogger.warning("Biome feature \"" + featureName + "\" of " + featuresClass.getSimpleName() + " has no world generator registered and will be ignored");
+            }
+        }
     }
 
     private static void associateFeatures()
@@ -204,7 +245,7 @@ public class WorldGenFieldAssociation
                 }
                 catch (Exception e)
                 {
-                    e.printStackTrace();
+                    BOPLogger.severe("Unable to instantiate forced generator " + forcedFeature.getName() + " for " + worldGenerator.getClass().getName(), e);
                 }
             }
 

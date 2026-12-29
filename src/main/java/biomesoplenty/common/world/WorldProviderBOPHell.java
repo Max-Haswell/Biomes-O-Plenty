@@ -1,5 +1,7 @@
 package biomesoplenty.common.world;
 
+import biomesoplenty.common.utils.BOPLogger;
+
 import net.minecraft.world.WorldProviderHell;
 import net.minecraft.world.chunk.IChunkProvider;
 import cpw.mods.fml.common.Loader;
@@ -27,8 +29,7 @@ public class WorldProviderBOPHell extends WorldProviderHell
 			}
 			catch (Exception e) 
 			{
-				System.out.println("[BiomesOPlenty] There was an error while integrating Natura with Biomes O' Plenty!");
-				e.printStackTrace(System.err);
+				BOPLogger.warning("There was an error while integrating Natura with Biomes O' Plenty", e);
 			}
 		}
 		*/

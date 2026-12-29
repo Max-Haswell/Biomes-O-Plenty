@@ -9,6 +9,7 @@ import biomesoplenty.api.biome.BOPInheritedBiome;
 import biomesoplenty.common.configuration.BOPConfigurationBiomeGen;
 import biomesoplenty.common.configuration.BOPConfigurationBiomeWeights;
 import biomesoplenty.common.configuration.BOPConfigurationIDs;
+import biomesoplenty.common.utils.BOPLogger;
 
 public class BOPBiomeManager 
 {
@@ -16,10 +17,10 @@ public class BOPBiomeManager
 	
 	public static List<BiomeEntry>[] overworldBiomes = new ArrayList[4];
 	public static List<BiomeEntry>[] overworldSubBiomes = new ArrayList[BiomeGenBase.getBiomeGenArray().length];
-	public static List<Integer> overworldOceanBiomes = new ArrayList();
+	public static List<Integer> overworldOceanBiomes = new ArrayList<Integer>();
 	public static BiomeGenBase[] overworldRiverBiomes = new BiomeGenBase[BiomeGenBase.getBiomeGenArray().length];
-	public static List<BiomeEntry> netherBiomes = new ArrayList();
-	public static List<BiomeEntry> endBiomes = new ArrayList();
+	public static List<BiomeEntry> netherBiomes = new ArrayList<BiomeEntry>();
+	public static List<BiomeEntry> endBiomes = new ArrayList<BiomeEntry>();
 	
 	public static BiomeGenBase createAndRegisterBiome(Class<? extends BiomeGenBase> biomeClass, String biomeType, String biomeName, List<BiomeEntry> biomeList, int weight)
 	{
@@ -63,7 +64,7 @@ public class BOPBiomeManager
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				BOPLogger.severe("Unable to create biome " + biomeName + " (class " + biomeClass.getName() + ", id " + biomeId + ")", e);
 			}
 		}
 
@@ -77,21 +78,38 @@ public class BOPBiomeManager
 	
 	public static int getNextFreeBiomeId()
 	{
+		// Biome ids are limited to 0..255 in 1.7.10. Never fail with a bare message: other mods
+		// (and Biomes O' Plenty itself) eat up the range, so report what is actually occupied.
 		for (int i = nextBiomeId; i < 256; i++)
 		{
-			if (BiomeGenBase.getBiomeGenArray()[i] != null) 
-			{
-				if (i == 255) throw new IllegalArgumentException("There are no more biome ids avaliable!");
-				continue;
-			}
-			else
+			if (BiomeGenBase.getBiomeGenArray()[i] == null)
 			{
 				nextBiomeId = i + 1;
 				return i;
 			}
 		}
-		
-		return -1;
+
+		// Fail fast: returning null here used to hide the problem until something blew up with a
+		// NullPointerException during chunk generation.
+		throw new IllegalStateException("There are no more biome ids available in 1.7.10 (0-255 are all taken). "
+				+ "Registered biomes: " + describeRegisteredBiomes());
+	}
+
+	private static String describeRegisteredBiomes()
+	{
+		StringBuilder builder = new StringBuilder();
+
+		for (int i = 0; i < BiomeGenBase.getBiomeGenArray().length; i++)
+		{
+			BiomeGenBase biome = BiomeGenBase.getBiomeGenArray()[i];
+
+			if (biome != null)
+			{
+				builder.append(i).append('=').append(biome.biomeName).append(' ');
+			}
+		}
+
+		return builder.toString();
 	}
 	
 	public static boolean isBiomeOceanic(int biomeId)

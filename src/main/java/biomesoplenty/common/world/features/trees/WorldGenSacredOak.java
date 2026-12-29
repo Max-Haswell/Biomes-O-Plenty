@@ -17,8 +17,8 @@ public class WorldGenSacredOak extends WorldGenAbstractTree
 	 */
 	static final byte[] otherCoordPairs = new byte[] {(byte)2, (byte)0, (byte)0, (byte)1, (byte)2, (byte)1};
 
-	/** random seed for GenBigTree */
-	Random rand = new Random();
+	/** Chunk RNG, assigned at the start of every {@link #generate} call. */
+	Random rand;
 
 	/** Reference to the World object. */
 	World worldObj;
@@ -58,8 +58,9 @@ public class WorldGenSacredOak extends WorldGenAbstractTree
 	 public boolean generate(World par1World, Random par2Random, int par3, int par4, int par5)
 	 {
 		 worldObj = par1World;
-		 long var6 = par2Random.nextLong();
-		 rand.setSeed(var6);
+		 // Use the chunk RNG passed in by world generation (see WorldGenBOPBigTree).
+		 rand = par2Random;
+		 heightLimit = 0;
 		 basePos[0] = par3;
 		 basePos[1] = par4;
 		 basePos[2] = par5;

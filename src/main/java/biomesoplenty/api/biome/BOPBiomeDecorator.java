@@ -12,6 +12,7 @@ import net.minecraft.world.biome.BiomeDecorator;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.gen.feature.WorldGenerator;
 import net.minecraftforge.event.terraingen.TerrainGen;
+import biomesoplenty.common.utils.BOPLogger;
 import biomesoplenty.common.utils.RandomForcedPositiveOwned;
 import biomesoplenty.common.world.generation.IBOPWorldGenerator;
 import biomesoplenty.common.world.generation.WorldGenFieldAssociation;
@@ -30,24 +31,33 @@ public class BOPBiomeDecorator<T extends BiomeFeatures> extends BiomeDecorator
 		} 
 		catch (Exception e) 
 		{
-			throw new RuntimeException();
+			throw new RuntimeException("Unable to instantiate biome features class " + biomeFeaturesClass.getName(), e);
 		} 
     }
     
     @Override
 	public void decorateChunk(World world, Random random, BiomeGenBase biome, int chunkX, int chunkZ)
     {
+        // Biome instances (and their decorators) are shared by every world in the JVM, while chunk
+        // decoration must not be re-entered. Bail out instead of corrupting the shared state, but
+        // make sure the decorator never stays "in use" if a feature throws.
         if (this.currentWorld != null)
         {
+            BOPLogger.warning("Skipping decoration of chunk " + chunkX + ", " + chunkZ + " for biome " + biome.biomeName + ": decorator is already in use");
             return;
         }
-        else
+
+        this.currentWorld = world;
+        this.randomGenerator = new RandomForcedPositiveOwned(random);
+        this.chunk_X = chunkX;
+        this.chunk_Z = chunkZ;
+
+        try
         {
-            this.currentWorld = world;
-            this.randomGenerator = new RandomForcedPositiveOwned(random);
-            this.chunk_X = chunkX;
-            this.chunk_Z = chunkZ;
             this.genDecorations(biome);
+        }
+        finally
+        {
             this.currentWorld = null;
             this.randomGenerator = null;
         }
@@ -85,23 +95,33 @@ public class BOPBiomeDecorator<T extends BiomeFeatures> extends BiomeDecorator
     	}
     }
     
-    public static <T extends WorldGenerator> T getRandomWeightedWorldGenerator(HashMap<T, ? extends Number> worldGeneratorMap)
+    /**
+     * Picks a generator using the weights of the given map.
+     *
+     * The {@link Random} passed in must be the chunk RNG: using {@code Math.random()} here made
+     * world generation non-deterministic, so the same seed could produce different worlds.
+     */
+    public static <T extends WorldGenerator> T getRandomWeightedWorldGenerator(HashMap<T, ? extends Number> worldGeneratorMap, Random random)
     {
+        if (worldGeneratorMap == null || worldGeneratorMap.isEmpty()) return null;
+
         double completeWeight = 0D;
 
         for (Number weight : worldGeneratorMap.values())
         {
-            completeWeight += Double.parseDouble(weight.toString());
+            completeWeight += weight.doubleValue();
         }
 
-        double random = Math.random() * completeWeight;
+        if (completeWeight <= 0D) return null;
+
+        double selectedWeight = random.nextDouble() * completeWeight;
         double countWeight = 0D;
 
         for (Map.Entry<T, ? extends Number> entry : worldGeneratorMap.entrySet())
         {
-            countWeight += Double.parseDouble(entry.getValue().toString());
+            countWeight += entry.getValue().doubleValue();
 
-            if (countWeight >= random) return entry.getKey();
+            if (countWeight >= selectedWeight) return entry.getKey();
         }
 
         return null;

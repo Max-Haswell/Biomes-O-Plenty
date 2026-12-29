@@ -33,6 +33,8 @@ import biomesoplenty.client.render.entities.RenderRosester;
 import biomesoplenty.client.render.entities.RenderWasp;
 import biomesoplenty.client.render.entities.projectiles.RenderDart;
 import biomesoplenty.common.configuration.BOPConfigurationIDs;
+import biomesoplenty.common.utils.BOPLogger;
+import biomesoplenty.common.utils.remote.TrailManager;
 import biomesoplenty.common.entities.EntityBird;
 import biomesoplenty.common.entities.EntityGlob;
 import biomesoplenty.common.entities.EntityJungleSpider;
@@ -52,6 +54,9 @@ public class ClientProxy extends CommonProxy
 	@Override
 	public void registerRenderers()
 	{
+        // Remote trail list: loaded on a background thread with timeouts, never on the game thread.
+        TrailManager.loadAsync();
+
         RenderUtils.foliageModel = RenderingRegistry.getNextAvailableRenderId();
         RenderUtils.plantsModel = RenderingRegistry.getNextAvailableRenderId();
         RenderUtils.bonesModel = RenderingRegistry.getNextAvailableRenderId();
@@ -84,40 +89,47 @@ public class ClientProxy extends CommonProxy
 	public void spawnParticle(String string, double x, double y, double z, Object... args)
 	{
 		EntityFX entityfx = null;
-		
-		Random rand = new Random();
 
-		if (string == "mud") 
+		Random rand = minecraft.theWorld != null ? minecraft.theWorld.rand : new Random();
+
+		// String identity comparison only worked for interned literals; compare by value instead.
+		if ("mud".equals(string)) 
 		{
 			entityfx = new EntityBreakingFX(minecraft.theWorld, x, y, z, BOPCItems.mudball);
 		} 
-		else if (string == "dart") 
+		else if ("dart".equals(string)) 
 		{
 			entityfx = new EntityBreakingFX(minecraft.theWorld, x, y, z, BOPCItems.dart, 0);
 		} 
-		else if (string == "poisondart") 
+		else if ("poisondart".equals(string)) 
 		{
 			entityfx = new EntityBreakingFX(minecraft.theWorld, x, y, z, BOPCItems.dart, 1);
 		} 
-		else if (string == "dandelion") 
+		else if ("dandelion".equals(string)) 
 		{
 			entityfx = new EntityDandelionFX(minecraft.theWorld, x, y, z, 2.0F);
 		} 
-		else if (string == "steam") 
+		else if ("steam".equals(string)) 
 		{
 			entityfx = new EntitySteamFX(minecraft.theWorld, x, y, z, 0.0D, 0.0D, 0.0D);
 		}
-		else if (string == "magictree") 
+		else if ("magictree".equals(string)) 
 		{
 			entityfx = new EntityMagicTreeFX(minecraft.theWorld, x, y, z, MathHelper.getRandomDoubleInRange(rand, -0.03, 0.03), -0.02D, MathHelper.getRandomDoubleInRange(rand, -0.03, 0.03));
 		}
-		else if (string == "pixietrail") 
+		else if ("pixietrail".equals(string)) 
 		{
 			entityfx = new EntityPixieTrailFX(minecraft.theWorld, x, y, z, MathHelper.getRandomDoubleInRange(rand, -0.03, 0.03), -0.02D, MathHelper.getRandomDoubleInRange(rand, -0.03, 0.03));
 		}
-		else if (string == "flowerscatter")
+		else if ("flowerscatter".equals(string))
 		{
 			entityfx = new EntityTrailFX(minecraft.theWorld, x, y, z, (String)args[0]);
+		}
+
+		if (entityfx == null)
+		{
+			BOPLogger.warning("Unknown particle type requested: " + string);
+			return;
 		}
 
 		minecraft.effectRenderer.addEffect(entityfx);

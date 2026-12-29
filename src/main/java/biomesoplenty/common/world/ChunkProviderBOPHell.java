@@ -80,15 +80,21 @@ public class ChunkProviderBOPHell implements IChunkProvider
 		netherNoiseGen6 = new NoiseGeneratorOctaves(hellRNG, 10);
 		netherNoiseGen7 = new NoiseGeneratorOctaves(hellRNG, 16);
 
-		/*NoiseGeneratorOctaves[] noiseGens = {netherNoiseGen1, netherNoiseGen2, netherNoiseGen3, slowsandGravelNoiseGen, netherrackExculsivityNoiseGen, netherNoiseGen6, netherNoiseGen7};
+		// Let other mods (terrain generators, optimisers) replace the noise generators, the same way
+		// the vanilla nether provider does. This used to be commented out.
+		NoiseGeneratorOctaves[] noiseGens = {netherNoiseGen1, netherNoiseGen2, netherNoiseGen3, slowsandGravelNoiseGen, netherrackExculsivityNoiseGen, netherNoiseGen6, netherNoiseGen7};
 		noiseGens = TerrainGen.getModdedNoiseGenerators(par1World, hellRNG, noiseGens);
-		netherNoiseGen1 = noiseGens[0];
-		netherNoiseGen2 = noiseGens[1];
-		netherNoiseGen3 = noiseGens[2];
-		slowsandGravelNoiseGen = noiseGens[3];
-		netherrackExculsivityNoiseGen = noiseGens[4];
-		netherNoiseGen6 = noiseGens[5];
-		netherNoiseGen7 = noiseGens[6];*/
+
+		if (noiseGens != null)
+		{
+			netherNoiseGen1 = noiseGens[0];
+			netherNoiseGen2 = noiseGens[1];
+			netherNoiseGen3 = noiseGens[2];
+			slowsandGravelNoiseGen = noiseGens[3];
+			netherrackExculsivityNoiseGen = noiseGens[4];
+			netherNoiseGen6 = noiseGens[5];
+			netherNoiseGen7 = noiseGens[6];
+		}*/
 	}
 
 	/**

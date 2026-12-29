@@ -20,7 +20,7 @@ public class WorldGenBOPFlowerManager extends WorldGeneratorBOP
         {
             if (biomeFeatures.weightedFlowerGen != null && !biomeFeatures.weightedFlowerGen.isEmpty())
             {
-                WorldGenBOPFlora flowerGenerator = (WorldGenBOPFlora)BOPBiomeDecorator.getRandomWeightedWorldGenerator(biomeFeatures.weightedFlowerGen);
+                WorldGenBOPFlora flowerGenerator = (WorldGenBOPFlora)BOPBiomeDecorator.getRandomWeightedWorldGenerator(biomeFeatures.weightedFlowerGen, random);
 
                 return flowerGenerator.generate(world, random, x, y, z);
             }
@@ -34,7 +34,7 @@ public class WorldGenBOPFlowerManager extends WorldGeneratorBOP
     {
         this.biomeFeatures = biome.theBiomeDecorator.bopFeatures;
 
-        for (int i = 0; i < (Integer)biomeFeatures.getFeature(featureName); ++i)
+        for (int i = 0; i < biomeFeatures.getIntFeature(featureName); ++i)
         {
             int randX = x + random.nextInt(16) + 8;
             int randZ = z + random.nextInt(16) + 8;

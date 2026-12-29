@@ -16,6 +16,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
 import org.apache.commons.io.FileUtils;
+
+import biomesoplenty.common.utils.BOPLogger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -25,8 +27,6 @@ public class WorldTypeMessageGUI extends GuiScreen
     
     private File nameHashFile;
     private String nameHash;
-    
-    private String link = "http://www.reddit.com/r/biomesoplenty/comments/1v5ly1/logical_bug_reporting/";
     
     private static final ResourceLocation bopLogoTexture = new ResourceLocation("biomesoplenty:textures/gui/logo256.png");
     
@@ -66,7 +66,7 @@ public class WorldTypeMessageGUI extends GuiScreen
                 } 
                 catch (IOException e)
                 {
-                    e.printStackTrace();
+                    BOPLogger.warning("Unable to remember that the Biomes O' Plenty startup warning was dismissed; it will be shown again", e);
                 }
                 
                 this.mc.displayGuiScreen(this.parentGuiScreen);

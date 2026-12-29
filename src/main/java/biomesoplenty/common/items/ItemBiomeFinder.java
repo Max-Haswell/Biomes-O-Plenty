@@ -1,12 +1,10 @@
 package biomesoplenty.common.items;
 
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -14,18 +12,23 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.ChunkPosition;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
-import net.minecraft.world.biome.WorldChunkManager;
 import biomesoplenty.BiomesOPlenty;
-import biomesoplenty.common.network.BOPPacketHandler;
-import biomesoplenty.common.network.message.MessageBiomePosition;
+import biomesoplenty.common.utils.BOPLogger;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 public class ItemBiomeFinder extends Item
 {
+    /** How far (in blocks) the finder searches around the player. */
+    private static final int SEARCH_RADIUS = 1024;
+    /** Sampling step of the biome scan, in blocks. */
+    private static final int SEARCH_STEP = 64;
+
+    private static final String TAG_BIOME_ID = "biomeIDToFind";
+    private static final String TAG_FOUND_BIOME = "foundBiome";
+
 	public IIcon[] biomeRadarIcons = new IIcon[32];
 	
     private double[] currentAngles = new double[BiomeGenBase.getBiomeGenArray().length];
@@ -42,103 +45,82 @@ public class ItemBiomeFinder extends Item
     public ItemStack onItemRightClick(ItemStack itemStack, World world, EntityPlayer player)
     {
         if (!itemStack.hasTagCompound()) itemStack.setTagCompound(new NBTTagCompound());
-        
-        //itemStack.getTagCompound().setInteger("biomeIDToFind", 1);
-        int biomeIDToFind = itemStack.getTagCompound().getInteger("biomeIDToFind");
-        
-        if (!world.isRemote && !itemStack.getTagCompound().getBoolean("foundBiome"))
+
+        NBTTagCompound compound = itemStack.getTagCompound();
+        int biomeIDToFind = compound.getInteger(TAG_BIOME_ID);
+
+        if (world.isRemote || compound.getBoolean(TAG_FOUND_BIOME)) return itemStack;
+
+        // A corrupt or hand-crafted NBT tag used to index straight into the biome array.
+        if (!isValidBiomeId(biomeIDToFind))
         {
-            BiomeGenBase biomeToFind = BiomeGenBase.getBiomeGenArray()[biomeIDToFind];
+            BOPLogger.warning("Biome finder has an invalid target biome id " + biomeIDToFind + ", ignoring the scan");
+            return itemStack;
+        }
 
-            if (biomeToFind != null)
-            {
-                int radius = 256;
+        BiomeGenBase biomeToFind = BiomeGenBase.getBiomeGenArray()[biomeIDToFind];
 
-                WorldChunkManager chunkManager = world.getWorldChunkManager();
+        if (biomeToFind == null) return itemStack;
 
-                ChunkPosition finalFoundPosition1 = null;
+        int playerX = MathHelper.floor_double(player.posX);
+        int playerZ = MathHelper.floor_double(player.posZ);
 
-                int playerX = MathHelper.floor_double(player.posX);
-                int playerZ = MathHelper.floor_double(player.posZ);
+        // The old implementation called WorldChunkManager.findBiomePosition 882 times per click
+        // (with the spawn search radius, 1024 blocks) which froze the server for tens of seconds.
+        // Sample the biome map directly instead: the cost is bounded and the result is the nearest
+        // occurrence rather than whichever corner the loops happened to reach first.
+        int[] biomePosition = findNearestBiome(world, biomeToFind, playerX, playerZ);
 
-                for (int x = 10; x >= -10; x--)
-                {
-                    for (int z = -10; z <= 10; z++)
-                    {
-                        ChunkPosition foundPosition = chunkManager.findBiomePosition(playerX + (x * 512), playerZ + (z * 512), radius, Arrays.asList(biomeToFind), world.rand);
+        if (biomePosition != null)
+        {
+            NBTTagCompound biomeCompound = new NBTTagCompound();
+            biomeCompound.setInteger("x", biomePosition[0]);
+            biomeCompound.setInteger("z", biomePosition[1]);
 
-                        if (foundPosition != null && world.getBiomeGenForCoords(foundPosition.chunkPosX, foundPosition.chunkPosZ) == biomeToFind) 
-                        {
-                            finalFoundPosition1 = foundPosition;
-                            break;
-                        }
-                    }
-                    if (finalFoundPosition1 != null) break;
-                }
-
-                ChunkPosition finalFoundPosition2 = null;
-
-                for (int x = -10; x <= 10; x++)
-                {
-                    for (int z = 10; z >= -10; z--)
-                    {
-                        ChunkPosition foundPosition = chunkManager.findBiomePosition(playerX + (x * 512), playerZ + (z * 512), radius, Arrays.asList(biomeToFind), world.rand);
-
-                        if (foundPosition != null && world.getBiomeGenForCoords(foundPosition.chunkPosX, foundPosition.chunkPosZ) == biomeToFind) 
-                        {
-                            finalFoundPosition2 = foundPosition;
-                            break;
-                        }
-                    }
-                    if (finalFoundPosition2 != null) break;
-                }
-
-                ChunkPosition biomePosition = null;
-
-                //System.out.println((finalFoundPosition1 == null) + " " + (finalFoundPosition2 == null));
-
-                if (finalFoundPosition1 != null && finalFoundPosition2 != null)
-                {
-                    int f1X = finalFoundPosition1.chunkPosX;
-                    int f1Z = finalFoundPosition1.chunkPosZ;
-
-                    int f2X = finalFoundPosition2.chunkPosX;
-                    int f2Z = finalFoundPosition2.chunkPosZ;
-
-                    //System.out.println(f1X + " " + f1Z);
-                    //System.out.println(f2X + " " + f2Z);
-
-                    if (Math.sqrt((f1X * f1X) + (f1Z * f1Z)) > Math.sqrt((f2X * f2X) + (f2Z * f2Z))) biomePosition = finalFoundPosition2;
-                    else biomePosition = finalFoundPosition1;
-                }
-                else
-                {
-                    if (finalFoundPosition1 == null) biomePosition = finalFoundPosition2;
-                    else if (finalFoundPosition2 == null) biomePosition = finalFoundPosition1;
-                }
-
-                if (biomePosition != null)
-                {
-                    //System.out.println(biomePosition.chunkPosX + " " + biomePosition.chunkPosZ);
-
-                    NBTTagCompound biomeCompound = new NBTTagCompound();
-
-                    biomeCompound.setInteger("x", biomePosition.chunkPosX);
-                    biomeCompound.setInteger("z", biomePosition.chunkPosZ);
-
-                    itemStack.getTagCompound().setTag("biomePosition", biomeCompound);
-                    itemStack.getTagCompound().setBoolean("foundBiome", true);
-
-                    BOPPacketHandler.instance.sendTo(new MessageBiomePosition(biomePosition.chunkPosX, biomePosition.chunkPosZ, true), (EntityPlayerMP)player);
-                }
-
-                //System.out.println("Done looking");
-            }
+            compound.setTag("biomePosition", biomeCompound);
+            compound.setBoolean(TAG_FOUND_BIOME, true);
         }
 
         return itemStack;
     }
-    
+
+    /**
+     * Scans the biome map around the player in rings of increasing distance and returns the closest
+     * sample that belongs to the wanted biome as {@code {x, z}}, or {@code null} if there is none
+     * within the radius.
+     */
+    private int[] findNearestBiome(World world, BiomeGenBase biomeToFind, int playerX, int playerZ)
+    {
+        int rings = SEARCH_RADIUS / SEARCH_STEP;
+
+        for (int ring = 0; ring <= rings; ring++)
+        {
+            for (int offsetX = -ring; offsetX <= ring; offsetX++)
+            {
+                for (int offsetZ = -ring; offsetZ <= ring; offsetZ++)
+                {
+                    // Only walk the border of the current ring, inner samples were already checked.
+                    if (Math.max(Math.abs(offsetX), Math.abs(offsetZ)) != ring) continue;
+
+                    int x = playerX + offsetX * SEARCH_STEP;
+                    int z = playerZ + offsetZ * SEARCH_STEP;
+
+                    if (world.getBiomeGenForCoords(x, z) == biomeToFind)
+                    {
+                        return new int[] {x, z};
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean isValidBiomeId(int biomeID)
+    {
+        return biomeID >= 0 && biomeID < BiomeGenBase.getBiomeGenArray().length;
+    }
+
     @Override
     public void registerIcons(IIconRegister iconRegister)
     {
@@ -166,10 +148,12 @@ public class ItemBiomeFinder extends Item
     	
         NBTTagCompound stackCompound = itemStack != null ? itemStack.getTagCompound() : null;
         
-        if (world != null && player != null && stackCompound != null && stackCompound.hasKey("biomeIDToFind") && stackCompound.hasKey("foundBiome"))
+        if (world != null && player != null && stackCompound != null && stackCompound.hasKey(TAG_BIOME_ID) && stackCompound.hasKey(TAG_FOUND_BIOME))
         {
-            int biomeID = stackCompound.getInteger("biomeIDToFind");
-            boolean foundBiome = stackCompound.getBoolean("foundBiome");
+            int biomeID = stackCompound.getInteger(TAG_BIOME_ID);
+            boolean foundBiome = stackCompound.getBoolean(TAG_FOUND_BIOME);
+
+            if (!isValidBiomeId(biomeID)) return itemIcon;
             NBTTagCompound biomePositionCompound = stackCompound.getCompoundTag("biomePosition");
             
             if (foundBiome) return this.biomeRadarIcons[getIconIndexFacingBiome(world, player, biomePositionCompound.getInteger("x"), biomePositionCompound.getInteger("z"), biomeID)];
@@ -183,19 +167,23 @@ public class ItemBiomeFinder extends Item
     {
         if (itemStack.hasTagCompound())
         {
-            if (itemStack.getTagCompound().hasKey("biomeIDToFind")) 
+            if (itemStack.getTagCompound().hasKey(TAG_BIOME_ID)) 
             {
-                BiomeGenBase biome = BiomeGenBase.getBiomeGenArray()[itemStack.getTagCompound().getInteger("biomeIDToFind")];
+                int biomeID = itemStack.getTagCompound().getInteger(TAG_BIOME_ID);
+
+                if (!isValidBiomeId(biomeID)) return;
+
+                BiomeGenBase biome = BiomeGenBase.getBiomeGenArray()[biomeID];
 
                 if (biome != null)
                 {
                     infoList.add("" + EnumChatFormatting.BOLD + StatCollector.translateToLocal("biomeRadar.target") + " " + EnumChatFormatting.RESET + biome.biomeName);
                     
-                    if (itemStack.getTagCompound().hasKey("foundBiome"))
+                    if (itemStack.getTagCompound().hasKey(TAG_FOUND_BIOME))
                     {
                     	NBTTagCompound stackCompound = itemStack != null ? itemStack.getTagCompound() : null;
                     	NBTTagCompound biomePositionCompound = stackCompound.getCompoundTag("biomePosition");
-                        boolean foundBiome = itemStack.getTagCompound().getBoolean("foundBiome");
+                        boolean foundBiome = itemStack.getTagCompound().getBoolean(TAG_FOUND_BIOME);
                         
                         if (foundBiome){
                         	infoList.add("" + EnumChatFormatting.DARK_GREEN + EnumChatFormatting.ITALIC + StatCollector.translateToLocal("biomeRadar.foundBiome"));

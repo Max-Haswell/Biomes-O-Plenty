@@ -3,7 +3,8 @@ buildscript {
         mavenCentral()
         maven {
             name = "ForgeFS"
-            url = "http://files.minecraftforge.net/maven"
+            // HTTPS only: artifact downloads over plain HTTP are vulnerable to tampering
+            url = "https://maven.minecraftforge.net/"
         }
         maven {
             name = "sonatype"
@@ -11,7 +12,11 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+        // ForgeGradle 1.2 is only published as a snapshot, so pin it explicitly instead of
+        // resolving whatever the repository happens to hold at build time.
+        // Override with: ./gradlew -PforgeGradleVersion=1.2-<version> build
+        def fgVersion = project.hasProperty('forgeGradleVersion') ? project.forgeGradleVersion : '1.2-SNAPSHOT'
+        classpath "net.minecraftforge.gradle:ForgeGradle:${fgVersion}"
     }
 }
 
@@ -54,7 +59,10 @@ minecraft {
 }
 
 // add some stuff to the version
-version = "${config.minecraft_version}-${config.mod_version}.${System.getenv().BUILD_NUMBER}"
+// CI provides BUILD_NUMBER; local builds used to end up with a literal "null" suffix which broke
+// artifact names and dependency caches, so the suffix is only appended when it is really known.
+def buildNumber = System.getenv('BUILD_NUMBER') ?: project.findProperty('buildNumber')
+version = buildNumber ? "${config.minecraft_version}-${config.mod_version}.${buildNumber}" : "${config.minecraft_version}-${config.mod_version}"
 
 processResources {
     // replace stuff in the files we want.
@@ -88,15 +96,19 @@ import net.minecraftforge.gradle.common.Constants
 import net.minecraftforge.gradle.delayed.*
 
 task createChangelog(type: ChangelogTask) {
-    def jobName = "${System.getenv().JOB_NAME}"
-    def buildNumber = "${System.getenv().BUILD_NUMBER}"
+    def jobName = System.getenv('JOB_NAME')
+    def buildNumber = System.getenv('BUILD_NUMBER')
 
-    setServerRoot(new DelayedString(project, 'http://ci.jenkins.minecraftforge.net/'))
-    setJobName(new DelayedString(project, jobName.toString()));
-    setAuthName(new DelayedString(project, 'console_script'));
-    setAuthPassword(new DelayedString(project, 'dc6d48ca20a474beeac280a9a16a926e'));
-    setTargetBuild({buildNumber.toString()});
-    setOutput(new DelayedFile(project, 'build/libs/' + project.getName() + '-' + project.version + '-changelog.txt'));
+    // Nothing to fetch outside of CI: skip instead of failing the local build.
+    onlyIf { jobName != null && buildNumber != null }
+
+    setServerRoot(new DelayedString(project, 'https://ci.jenkins.minecraftforge.net/'))
+    setJobName(new DelayedString(project, jobName ?: ''))
+    setAuthName(new DelayedString(project, System.getenv('JENKINS_USER') ?: 'console_script'))
+    // Credentials must never be committed. Provide them through the environment or -P.
+    setAuthPassword(new DelayedString(project, System.getenv('JENKINS_PASSWORD') ?: project.findProperty('jenkinsPassword') ?: ''))
+    setTargetBuild({buildNumber ?: ''})
+    setOutput(new DelayedFile(project, 'build/libs/' + project.getName() + '-' + project.version + '-changelog.txt'))
 }
 
 tasks.build.dependsOn('createChangelog')
@@ -117,7 +129,7 @@ artifacts {
 }
 
 curseforge {
-    apiKey = "$System.env.curse_api_key"
+    apiKey = System.getenv('curse_api_key') ?: project.findProperty('curseApiKey') ?: ""
     project {
         id = '220318'
         changelog = file('build/libs/' + project.getName() + '-' + project.version + '-changelog.txt');
@@ -130,7 +142,7 @@ uploadArchives {
         mavenDeployer {
 			if (project.hasProperty('forgeMavenPassword'))
 			{
-				repository(url: "http://files.minecraftforge.net/maven/manage/upload") {
+				repository(url: "https://maven.minecraftforge.net/manage/upload") {
 					authentication(userName: project.getProperty('forgeMavenUsername'), password: project.getProperty('forgeMavenPassword'))
 				}
 			}

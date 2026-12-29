@@ -1,0 +1,39 @@
+Biomes O' Plenty - third-party components
+=========================================
+
+The mod as a whole is distributed by its authors under the terms described in LICENSE.txt.
+It contains or links against the following third-party components, which keep their own licenses:
+
+1. Perlin noise implementation
+   File:      src/main/java/biomesoplenty/common/utils/PerlinNoise.java
+   Origin:    J3D.org (Copyright (c) 2000, Java Source)
+   License:   GNU Lesser General Public License 2.1
+              http://www.gnu.org/licenses/lgpl-2.1.html
+   Note:      LGPL requires that recipients can relink the library. Keep this file (and its
+              license header) intact and do not relicense it under the mod-wide license.
+
+2. Forestry API (compile-time only stubs)
+   Files:     src/api/java/forestry/**
+   Origin:    Forestry for Minecraft, (c) SirSengir and contributors
+   License:   GNU Lesser General Public License 3.0
+
+3. Thaumcraft API (compile-time only stubs)
+   Files:     src/api/java/thaumcraft/**
+   Origin:    Thaumcraft 4, (c) Azanor
+   License:   Distributed by the Thaumcraft author for add-on development.
+
+4. Alternate Terrain Generation API (compile-time only stubs)
+   Files:     src/api/java/ttftcuts/atg/**
+   Origin:    Alternate Terrain Generation, (c) ttftcuts
+   License:   Distributed by the ATG author for add-on development.
+
+5. Development jars kept in libs/ (not shipped with the mod)
+   Files:     libs/CodeChickenCore-*.jar, libs/CodeChickenLib-*.jar, libs/ForgeMultipart-*.jar
+   Origin:    ChickenBones / covers1624
+   License:   See the license files inside the respective jars.
+
+6. Minecraft Forge / FML
+   Not vendored: provided at build time and at runtime by the Forge installation.
+
+Textures, sounds, models and localisations shipped in src/main/resources are part of the mod and
+follow LICENSE.txt, unless a file states otherwise.

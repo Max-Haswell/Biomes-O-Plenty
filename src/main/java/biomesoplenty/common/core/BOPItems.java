@@ -81,7 +81,6 @@ public class BOPItems
 		record_wanderer = registerItem(new ItemBOPRecord("wanderer").setUnlocalizedName("record_wanderer"));
 		record_corruption = registerItem(new ItemBOPRecord("corruption").setUnlocalizedName("record_corruption"));
 		
-		//registerItem(new ItemBiomeBook().setUnlocalizedName("biomeBook"));
 		biomeFinder = registerItem(new ItemBiomeFinder().setUnlocalizedName("biomeFinder"));
 		biomeEssence = registerItem(new ItemBOPBiomeEssence().setUnlocalizedName("biomeEssence"));
 		
