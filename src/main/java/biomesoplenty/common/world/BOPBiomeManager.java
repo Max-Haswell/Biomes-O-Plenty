@@ -45,6 +45,17 @@ public class BOPBiomeManager
 	{
 		if (biomeId == -1) biomeId = BOPConfigurationIDs.config.get("Biome IDs", biomeName + " ID", getNextFreeBiomeId()).getInt();
 
+		// The id usually comes from a config file a player edited by hand: 1.7.10 only has the
+		// slots 0-255, and any other value would index out of the biome array during registration.
+		if (biomeId < 0 || biomeId > 255)
+		{
+			int fallbackId = getNextFreeBiomeId();
+
+			BOPLogger.severe("Configured biome id " + biomeId + " for " + biomeName + " is outside the valid range 0-255; using the next free id " + fallbackId + " instead");
+
+			biomeId = fallbackId;
+		}
+
 		if (biomeId != -1)
 		{ 
 			try

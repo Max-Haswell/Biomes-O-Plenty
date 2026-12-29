@@ -9,7 +9,10 @@ public class BiomeSizeEventHandler
 	@SubscribeEvent
 	public void onDetermineBiomeSize(BiomeSize event)
 	{
-		if (event.worldType.getWorldTypeName() == "BIOMESOP" || event.worldType.getWorldTypeName() == "ATG") 
+		String worldTypeName = event.worldType.getWorldTypeName();
+
+		// equals(), not ==: the world type name is not guaranteed to be an interned literal.
+		if ("BIOMESOP".equals(worldTypeName) || "ATG".equals(worldTypeName))
 		{
 			event.newSize = (byte)BOPConfigurationTerrainGen.biomeSize;
 

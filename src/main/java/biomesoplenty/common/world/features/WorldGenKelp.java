@@ -63,37 +63,32 @@ public class WorldGenKelp extends WorldGeneratorBOP
 	@Override
 	public void setupGeneration(World world, Random random, BOPBiome biome, String featureName, int x, int z)
 	{
-		if (featureName == "kelpPerChunk")
-		{
-			for (int i = 0; i < (Integer)biome.theBiomeDecorator.bopFeatures.getFeature(featureName); i++)
-			{
-				int randX = x + random.nextInt(16);
-				int randZ = z + random.nextInt(16);
-				int randY = random.nextInt(64);
+		// A biome whose decorator does not define this feature must not crash world generation.
+		if (!biome.theBiomeDecorator.bopFeatures.hasFeature(featureName)) return;
 
-				this.generate(world, random, randX, randY, randZ);
+		int count = biome.theBiomeDecorator.bopFeatures.getIntFeature(featureName);
+
+		if (count <= 0) return;
+
+		if ("kelpPerChunk".equals(featureName))
+		{
+			for (int i = 0; i < count; i++)
+			{
+				this.generate(world, random, x + random.nextInt(16), random.nextInt(64), z + random.nextInt(16));
 			}
 		}
-		else if (featureName == "kelpThickPerChunk")
+		else if ("kelpThickPerChunk".equals(featureName))
 		{
-			for (int i = 0; i < (Integer)biome.theBiomeDecorator.bopFeatures.getFeature(featureName); i++)
+			for (int i = 0; i < count; i++)
 			{
-				int randX = x + random.nextInt(8);
-				int randZ = z + random.nextInt(8);
-				int randY = random.nextInt(64);
-
-				this.generate(world, random, randX, randY, randZ);
+				this.generate(world, random, x + random.nextInt(8), random.nextInt(64), z + random.nextInt(8));
 			}
 		}
-		else if (featureName == "shortKelpPerChunk")
+		else if ("shortKelpPerChunk".equals(featureName))
 		{
-			for (int i = 0; i < (Integer)biome.theBiomeDecorator.bopFeatures.getFeature(featureName); i++)
+			for (int i = 0; i < count; i++)
 			{
-				int randX = x + random.nextInt(16);
-				int randZ = z + random.nextInt(16);
-				int randY = random.nextInt(64);
-
-				this.generate(world, random, randX, randY, randZ);
+				this.generate(world, random, x + random.nextInt(16), random.nextInt(64), z + random.nextInt(16));
 			}
 		}
 	}

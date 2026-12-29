@@ -585,7 +585,13 @@ public class BOPBiomes
 					if (newBiome != null && BOPConfigurationBiomeGen.config.get("Vanilla Biomes To Override", biomeToOverride.biomeName, true).getBoolean(false))
 					{
 						field.set(null, newBiome);
-						BiomeGenBase.getBiomeGenArray()[biomeToOverride.biomeID] = newBiome;
+
+						BiomeGenBase[] biomeArray = BiomeGenBase.getBiomeGenArray();
+
+						if (biomeToOverride.biomeID >= 0 && biomeToOverride.biomeID < biomeArray.length)
+						{
+							biomeArray[biomeToOverride.biomeID] = newBiome;
+						}
 					}
 				}
 			}

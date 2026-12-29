@@ -79,7 +79,7 @@ public class BlockBOPStairs extends BlockStairs
 	{
 		String type = Category.valueOf(block).type;
 
-		if (type == "wood")
+		if ("wood".equals(type))
 			return true;
 		else
 			return false;
@@ -89,7 +89,7 @@ public class BlockBOPStairs extends BlockStairs
 	{
 		String type = Category.valueOf(block).type;
 
-		if (type == "stone")
+		if ("stone".equals(type))
 			return true;
 		else
 			return false;

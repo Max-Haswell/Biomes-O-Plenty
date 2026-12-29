@@ -9,7 +9,7 @@ public class OreDictionaryEventHandler
 	@SubscribeEvent
 	public void onOreRegister(OreRegisterEvent event)
 	{
-		if (event.Name == "seedTurnip" && event.Ore.getItem() != BOPCItems.turnipSeeds)
+		if ("seedTurnip".equals(event.Name) && event.Ore.getItem() != BOPCItems.turnipSeeds)
 		{
 			BlockBOPFoliage.turnipSeedStack = event.Ore.copy();
 		}

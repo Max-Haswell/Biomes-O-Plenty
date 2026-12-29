@@ -17,8 +17,10 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.IFluidHandler;
 import net.minecraftforge.fluids.ItemFluidContainer;
@@ -52,16 +54,23 @@ public class ItemBOPBucket extends ItemFluidContainer
             int y = movingobjectposition.blockY;
             int z = movingobjectposition.blockZ;
 
+        	if (this.isEmpty(itemStack) && this.tryFillFromSource(itemStack, world, player, x, y, z))
+        	{
+        		return itemStack;
+        	}
+
         	TileEntity tile = world.getTileEntity(x, y, z);
         	
         	if(tile != null && tile instanceof IFluidHandler)
         	{
         		IFluidHandler tank = (IFluidHandler)tile;
-        		if(tank.fill(direction,this.getFluid(itemStack), false) == this.getCapacity(itemStack))
+        		FluidStack contained = this.getFluid(itemStack);
+        		
+        		if(contained != null && tank.fill(direction, contained, false) == this.getCapacity(itemStack))
         		{
-        			tank.fill(direction,this.getFluid(itemStack), true);
+        			tank.fill(direction, contained, true);
         			if(!player.capabilities.isCreativeMode)
-        				return new ItemStack(Items.bucket);
+        				return new ItemStack(BOPCItems.bopBucket);
         		}
         		return itemStack;
         	}
@@ -103,13 +112,53 @@ public class ItemBOPBucket extends ItemFluidContainer
 
             if (this.tryPlaceContainedLiquid(itemStack, world, x, y, z) && !player.capabilities.isCreativeMode)
             {
-                return new ItemStack(Items.bucket);
+                // Emptying a BOP bucket gives back an empty BOP bucket, not a vanilla one, otherwise
+                // the item silently changes type and cannot be filled with BOP fluids again.
+                return new ItemStack(BOPCItems.bopBucket);
             }
 		}
 		
 		return itemStack;
 	}
 	
+    private boolean isEmpty(ItemStack itemStack)
+    {
+    	FluidStack fluid = this.getFluid(itemStack);
+    	
+    	return fluid == null || fluid.amount == 0;
+    }
+    
+    /**
+     * Fills an empty bucket from a BOP fluid source block in the world.
+     *
+     * The mod's fluids can only be picked up by the event handler when the player holds a vanilla
+     * bucket (FillBucketEvent is fired from ItemBucket), so an empty BOP bucket could not be
+     * refilled at all.
+     */
+    private boolean tryFillFromSource(ItemStack itemStack, World world, EntityPlayer player, int x, int y, int z)
+    {
+    	Fluid fluid = FluidRegistry.lookupFluidForBlock(world.getBlock(x, y, z));
+    	
+    	if (fluid != BOPCFluids.poison && fluid != BOPCFluids.blood && fluid != BOPCFluids.honey) return false;
+    	
+    	// Source blocks only: honey is placed with metadata 7, poison and blood with 0.
+    	int sourceMeta = fluid == BOPCFluids.honey ? 7 : 0;
+    	
+    	if (world.getBlockMetadata(x, y, z) != sourceMeta) return false;
+    	
+    	if (!player.canPlayerEdit(x, y, z, 1, itemStack)) return false;
+    	
+    	if (!world.isRemote)
+    	{
+    		world.setBlockToAir(x, y, z);
+    		world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "random.glug", 1.0F, 1.0F);
+    	}
+    	
+    	this.fill(itemStack, new FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME), true);
+    	
+    	return true;
+    }
+    
     public boolean tryPlaceContainedLiquid(ItemStack itemStack, World world, int x, int y, int z)
     {
     	FluidStack fluid = this.getFluid(itemStack);

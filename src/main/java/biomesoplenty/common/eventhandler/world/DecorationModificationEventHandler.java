@@ -22,7 +22,10 @@ public class DecorationModificationEventHandler
 
 		Random random = event.rand;
 		
-		BiomeGenBase biome = world.getBiomeGenForCoordsBody(chunkX + 16, chunkZ + 16);
+		// chunkX/chunkZ are block coordinates of the chunk origin, so +8 is the centre of the
+		// chunk being decorated. +16 sampled the neighbouring chunk and made the pumpkin/lake
+		// rules depend on the wrong biome.
+		BiomeGenBase biome = world.getBiomeGenForCoordsBody(chunkX + 8, chunkZ + 8);
 		
 		if (biome instanceof BOPBiome)
 		{

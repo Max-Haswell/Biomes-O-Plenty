@@ -13,6 +13,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.biome.BiomeGenBase;
 import biomesoplenty.BiomesOPlenty;
 import biomesoplenty.api.BOPBlockHelper;
+import biomesoplenty.common.utils.BiomeUtils;
 
 public class ItemBOPBiomeEssence extends Item
 {
@@ -30,7 +31,9 @@ public class ItemBOPBiomeEssence extends Item
     @Override
     public ItemStack getContainerItem(ItemStack itemStack)
     {
-        return itemStack;
+        // Must be a copy: the same instance would end up in the crafting grid and be mutated by
+        // whatever the player does with it next.
+        return itemStack.copy();
     }
     
     @Override
@@ -46,7 +49,7 @@ public class ItemBOPBiomeEssence extends Item
         {
             if (itemStack.getTagCompound().hasKey("biomeID")) 
             {
-                BiomeGenBase biome = BiomeGenBase.getBiomeGenArray()[itemStack.getTagCompound().getInteger("biomeID")];
+                BiomeGenBase biome = BiomeUtils.getBiomeById(itemStack.getTagCompound().getInteger("biomeID"));
 
                 if (biome != null)
                 {
@@ -64,7 +67,7 @@ public class ItemBOPBiomeEssence extends Item
         {
             if (itemStack.getTagCompound().hasKey("biomeID"))
             {
-                BiomeGenBase biome = BiomeGenBase.getBiomeGenArray()[itemStack.getTagCompound().getInteger("biomeID")];
+                BiomeGenBase biome = BiomeUtils.getBiomeById(itemStack.getTagCompound().getInteger("biomeID"));
                 
                 if (biome != null)
                 {
