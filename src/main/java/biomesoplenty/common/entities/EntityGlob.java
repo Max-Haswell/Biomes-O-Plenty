@@ -71,7 +71,15 @@ public class EntityGlob extends EntityLiving implements IMob
 	 public void readEntityFromNBT(NBTTagCompound par1NBTTagCompound)
 	 {
 		 super.readEntityFromNBT(par1NBTTagCompound);
+
+		 // setGlobSize() refills the health bar, which is what a freshly spawned Glob needs but a
+		 // Glob loaded from disk must not get: without this a damaged Glob came back at full health
+		 // every time its chunk was reloaded.
+		 float health = this.getHealth();
+
 		 this.setGlobSize(par1NBTTagCompound.getInteger("Size") + 1);
+
+		 this.setHealth(health);
 	 }
 
 	 protected String getJumpSound()

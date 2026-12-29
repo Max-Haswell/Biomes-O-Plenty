@@ -35,7 +35,9 @@ public class BlockHive extends Block
     @Override
 	public void breakBlock(World world, int x, int y, int z, Block par5, int par6)
     {
-    	if (world.getBlockMetadata(x, y, z) == 2)
+    	// par6 is the metadata the block had before it was removed; reading it from the world is not
+    	// reliable here because the chunk may already hold the replacement block.
+    	if (par6 == 2)
     	{
 			EntityWasp wasp = new EntityWasp(world);
 			wasp.setLocationAndAngles((double)x + 0.6, (double)y, (double)z + 0.3, 0.0F, 0.0F);

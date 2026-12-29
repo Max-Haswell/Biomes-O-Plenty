@@ -243,13 +243,15 @@ public class BlockBOPSlab extends BlockSlab
     {
 		Block block = !field_150004_a ? this : (this == BOPCBlocks.woodenDoubleSlab1 ? BOPCBlocks.woodenSingleSlab1 : (this == BOPCBlocks.woodenDoubleSlab2 ? BOPCBlocks.woodenSingleSlab2 : BOPCBlocks.stoneSingleSlab));
 		
-		return new ItemStack(block, 1, world.getBlockMetadata(x, y, z));
+		// The metadata of a top slab carries the "top half" bit (8) in addition to the type; an item
+		// with that damage does not stack with the same slab obtained normally, so mask it off.
+		return new ItemStack(block, 1, world.getBlockMetadata(x, y, z) & 7);
 	}
 
 	@Override
 	protected ItemStack createStackedBlock(int meta)
 	{
-		return new ItemStack(this, 2, meta);
+		return new ItemStack(this, 2, meta & 7);
 	}
 
 	private int getWoodType(int meta)
