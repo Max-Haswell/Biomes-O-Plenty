@@ -12,6 +12,8 @@ on:
   push:
     tags:
       - 'v*'
+    branches:
+      - arena/b80f72e1-biomes-o-plenty
   workflow_dispatch:
 
 permissions:
@@ -44,7 +46,21 @@ jobs:
             gradle-${{ runner.os }}-
 
       - name: Build
-        run: ./gradlew --no-daemon --stacktrace build
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace build 2>&1 | tee "$RUNNER_TEMP/build.log"
+
+      - name: Report build failure
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "Gradle failed; surfacing the tail of the log as annotations."
+          tail -n 120 "$RUNNER_TEMP/build.log" | while IFS= read -r line; do
+            echo "::error title=gradle::${line}"
+          done
+          echo "Gradle failed, see the annotations above."
+          exit 1
 
       - name: Collect artifacts
         run: |
