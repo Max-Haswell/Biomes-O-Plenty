@@ -10,6 +10,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderBird extends RenderLiving
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/bird.png");
     public RenderBird()
     {
         super(new ModelBird(), 0.25F);
@@ -19,6 +21,6 @@ public class RenderBird extends RenderLiving
     @Override
     protected ResourceLocation getEntityTexture(Entity entity)
     {
-        return new ResourceLocation("biomesoplenty:textures/mobs/bird.png");
+        return TEXTURE;
     }
 }

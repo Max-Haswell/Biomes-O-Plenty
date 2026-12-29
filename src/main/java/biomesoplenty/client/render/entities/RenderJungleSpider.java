@@ -14,6 +14,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderJungleSpider extends RenderSpider
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/junglespider.png");
     public RenderJungleSpider()
     {
         this.shadowSize *= 0.0F;
@@ -33,6 +35,6 @@ public class RenderJungleSpider extends RenderSpider
 	@Override
 	protected ResourceLocation getEntityTexture(Entity entity) 
 	{
-		return new ResourceLocation("biomesoplenty:textures/mobs/junglespider.png");
+		return TEXTURE;
 	}
 }

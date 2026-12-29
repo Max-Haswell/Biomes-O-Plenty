@@ -11,6 +11,8 @@ import biomesoplenty.common.entities.EntityRosester;
 
 public class RenderRosester extends RenderChicken
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/rosester.png");
     public RenderRosester(ModelBase par1ModelBase, float par2)
     {
         super(par1ModelBase, par2);
@@ -19,6 +21,6 @@ public class RenderRosester extends RenderChicken
 	@Override
 	protected ResourceLocation getEntityTexture(Entity entity) 
 	{
-		return new ResourceLocation("biomesoplenty:textures/mobs/rosester.png");
+		return TEXTURE;
 	}
 }

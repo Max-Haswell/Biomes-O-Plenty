@@ -16,6 +16,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderPixie extends RenderLiving
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/pixie.png");
     public RenderPixie()
     {
         super(new ModelPixie(), 0.25F);
@@ -26,7 +28,7 @@ public class RenderPixie extends RenderLiving
     @Override
     protected ResourceLocation getEntityTexture(Entity entity)
     {
-        return new ResourceLocation("biomesoplenty:textures/mobs/pixie.png");
+        return TEXTURE;
     }
     
    protected int setPixieBrightness(EntityPixie par1EntityPixie, int par2, float par3)
@@ -37,7 +39,7 @@ public class RenderPixie extends RenderLiving
        }
        else
        {
-           this.bindTexture(new ResourceLocation("biomesoplenty:textures/mobs/pixie.png"));
+           this.bindTexture(TEXTURE);
            float f1 = 1.0F;
            GL11.glEnable(GL11.GL_BLEND);
            GL11.glDisable(GL11.GL_ALPHA_TEST);

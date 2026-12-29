@@ -27,7 +27,14 @@ public class ItemBlockSapling extends ItemBlock
 	@Override
 	public String getUnlocalizedName(ItemStack itemStack)
 	{
-		int meta = itemStack.getItemDamageForDisplay() > MAX ? 0 : itemStack.getItemDamageForDisplay();
+		int meta = itemStack.getItemDamageForDisplay();
+
+		// NBT can carry a negative damage value; without the lower bound this indexes saplings[-1].
+		if (meta < 0 || meta > MAX)
+		{
+			meta = 0;
+		}
+
 		return super.getUnlocalizedName() + "." + (new StringBuilder()).append(saplings[meta]).append("Sapling").toString();
 	}
 

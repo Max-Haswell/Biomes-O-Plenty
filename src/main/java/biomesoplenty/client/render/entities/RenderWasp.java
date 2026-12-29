@@ -14,6 +14,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderWasp extends RenderLiving
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/wasp.png");
     public RenderWasp()
     {
         super(new ModelWasp(), 0.25F);
@@ -30,6 +32,6 @@ public class RenderWasp extends RenderLiving
     @Override
     protected ResourceLocation getEntityTexture(Entity entity)
     {
-        return new ResourceLocation("biomesoplenty:textures/mobs/wasp.png");
+        return TEXTURE;
     }
 }

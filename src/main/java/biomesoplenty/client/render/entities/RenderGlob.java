@@ -15,6 +15,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderGlob extends RenderLiving
 {
+
+	private static final ResourceLocation TEXTURE = new ResourceLocation("biomesoplenty:textures/mobs/glob.png");
 	private ModelBase scaleAmount;
 
 	public RenderGlob(ModelBase par1ModelBase, ModelBase par2ModelBase, float par3)
@@ -67,7 +69,7 @@ public class RenderGlob extends RenderLiving
 	@Override
 	protected ResourceLocation getEntityTexture(Entity entity) 
 	{
-		return new ResourceLocation("biomesoplenty:textures/mobs/glob.png");
+		return TEXTURE;
 	}
 	
     @Override

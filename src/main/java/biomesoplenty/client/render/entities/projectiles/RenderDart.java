@@ -16,6 +16,9 @@ import cpw.mods.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderDart extends Render
 {
+
+	private static final ResourceLocation TEXTURE_POISON = new ResourceLocation("biomesoplenty:textures/projectiles/poisondart.png");
+	private static final ResourceLocation TEXTURE_NORMAL = new ResourceLocation("biomesoplenty:textures/projectiles/dart.png");
     public void renderDart(EntityDart par1EntityDart, double par2, double par4, double par6, float par8, float par9)
     {
         this.bindEntityTexture(par1EntityDart);
@@ -88,9 +91,9 @@ public class RenderDart extends Render
 	{
 		if (((EntityDart)entity).isPoisonous()) 
 		{
-			return new ResourceLocation("biomesoplenty:textures/projectiles/poisondart.png");
+			return TEXTURE_POISON;
 		} 
 
-		return new ResourceLocation("biomesoplenty:textures/projectiles/dart.png");
+		return TEXTURE_NORMAL;
 	}
 }

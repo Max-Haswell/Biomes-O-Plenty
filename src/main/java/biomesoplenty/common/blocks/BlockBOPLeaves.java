@@ -364,7 +364,13 @@ public class BlockBOPLeaves extends BlockLeavesBase implements IShearable
 			this.dropBlockAsItem(world, x, y, z, new ItemStack(item, 1, this.damageDropped(metadata)));
 		}
 
-		if (((metadata & 3) == 0 || (metadata & 3) == 4 || (metadata & 3) == 7) && (world.rand.nextInt(50) == 0)) 
+		// getTypeFromMeta() is "metadata & 3" (0-3), so the old "(metadata & 3) == 4 / == 7" checks
+		// could never be true: the persimmon only ever dropped from the leaf types whose low bits
+		// happened to be 0. The numbers in the original condition are the flattened leaf indices of
+		// the autumn/dead leaves (yellow autumn, dead, orange autumn), so compare those instead.
+		int leafType = getTypeFromMeta(metadata) + category.ordinal() * 4;
+
+		if ((leafType == 0 || leafType == 4 || leafType == 7) && (world.rand.nextInt(50) == 0))
 		{
 			this.dropBlockAsItem(world, x, y, z, new ItemStack(BOPCItems.food, 1, 8));
 		}

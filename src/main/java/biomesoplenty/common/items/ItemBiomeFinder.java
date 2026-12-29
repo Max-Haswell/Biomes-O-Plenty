@@ -133,9 +133,12 @@ public class ItemBiomeFinder extends Item
     }
     
     @Override
+    @SideOnly(Side.CLIENT)
     public boolean requiresMultipleRenderPasses()
     {
-        return true;
+        // getIcon(ItemStack, int) ignores the pass index: one pass is enough (two passes drew the
+        // finder twice per frame).
+        return false;
     }
     
     @Override

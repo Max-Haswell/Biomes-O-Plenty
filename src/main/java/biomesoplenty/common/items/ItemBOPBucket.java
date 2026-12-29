@@ -233,7 +233,9 @@ public class ItemBOPBucket extends ItemFluidContainer
     @SideOnly(Side.CLIENT)
     public boolean requiresMultipleRenderPasses()
     {
-        return true;
+        // getIcon(ItemStack, int) returns the same icon for every pass, so asking for two passes
+        // only drew the bucket twice per frame (and doubled the alpha of translucent pixels).
+        return false;
     }
 	
     @Override
