@@ -123,6 +123,18 @@ public class BlockBOPSapling extends BlockSapling
 		}
 	}
 
+	/**
+	 * BlockSapling marks "ready to grow" with bit 8 of the metadata, but all sixteen metadata values
+	 * are already used by the sapling types here (0-15). Bonemeal therefore used to add 8 to a
+	 * sapling of type 0-7, which swapped it for a different sapling and finally grew that type's
+	 * tree (apple -> orange autumn, ethereal -> persimmon and so on). Grow the tree directly.
+	 */
+	@Override
+	public void func_149853_b(World world, Random random, int x, int y, int z)
+	{
+		this.func_149878_d(world, x, y, z, random);
+	}
+
 	@Override
 	public void func_149878_d(World world, int x, int y, int z, Random random)
 	{

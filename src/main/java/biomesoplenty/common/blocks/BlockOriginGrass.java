@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemHoe;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -64,7 +65,9 @@ public class BlockOriginGrass extends Block
 	{
 		if (player.getCurrentEquippedItem() != null)
 		{
-			if (player.getCurrentEquippedItem().getDisplayName().toLowerCase().contains(" hoe"))
+			// Checking the localized display name for " hoe" only worked in English and matched any
+			// item whose name happened to contain it; test the item type instead.
+			if (player.getCurrentEquippedItem().getItem() instanceof ItemHoe)
 			{
 				Block tilledField = Blocks.farmland;
 

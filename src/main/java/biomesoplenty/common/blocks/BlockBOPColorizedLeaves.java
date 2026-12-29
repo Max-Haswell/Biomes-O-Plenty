@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.ColorizerFoliage;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IShearable;
 import biomesoplenty.BiomesOPlenty;
@@ -127,7 +128,8 @@ public class BlockBOPColorizedLeaves extends BlockLeavesBase implements IShearab
     	{
     		for (int var10 = -1; var10 <= 1; ++var10)
     		{
-    			int var11 = world.getBiomeGenForCoords(x + var10, z + var9).getBiomeFoliageColor(x + var10, y, z + var9);
+    			BiomeGenBase biome = world.getBiomeGenForCoords(x + var10, z + var9);
+    			int var11 = biome == null ? 0xFFFFFF : biome.getBiomeFoliageColor(x + var10, y, z + var9);
     			var6 += (var11 & 16711680) >> 16;
     		var7 += (var11 & 65280) >> 8;
     		var8 += var11 & 255;

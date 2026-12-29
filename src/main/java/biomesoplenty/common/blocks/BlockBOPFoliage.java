@@ -23,6 +23,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.ColorizerGrass;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.IShearable;
 import net.minecraftforge.common.util.FakePlayer;
@@ -267,17 +268,26 @@ public class BlockBOPFoliage extends BOPBlockWorldDecor implements IShearable
 	@Override
     public int colorMultiplier(IBlockAccess world, int x, int y, int z)
 	{
-		if (world.getBlockMetadata(x, y, z) == 9 || world.getBlockMetadata(x, y, z) == 14)
-		{
-			return world.getBiomeGenForCoords(x, z).getBiomeFoliageColor(x, y, z);
-		}
-		
 		if (world.getBlockMetadata(x, y, z) == 15)
 		{
 			return 16777215;
 		}
-		
-		return world.getBiomeGenForCoords(x, z).getBiomeGrassColor(x, y, z);
+
+		// The biome lookup can come back null (unregistered biome id in the biome cache, coordinates
+		// outside loaded chunks), and an NPE here crashes the renderer while drawing the world.
+		BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
+
+		if (biome == null)
+		{
+			return ColorizerGrass.getGrassColor(0.5D, 1.0D);
+		}
+
+		if (world.getBlockMetadata(x, y, z) == 9 || world.getBlockMetadata(x, y, z) == 14)
+		{
+			return biome.getBiomeFoliageColor(x, y, z);
+		}
+
+		return biome.getBiomeGrassColor(x, y, z);
 	}
 
 	@Override
