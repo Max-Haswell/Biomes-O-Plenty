@@ -23,10 +23,15 @@ the CI provides `BUILD_NUMBER`.
 
 The mod version lives in `build.properties` (`mod_version`, currently `v1`).
 
+Versions are plain integers, one per release: **v1, v2, v3, …** (no `v1.1`). The theme of a release
+is described in `release-notes/v<N>.md`; the tag and the `mod_version` in `build.properties` must
+match. The workflow rejects any tag that is not `v<integer>`.
+
 Building and publishing is automated in `.github/workflows/release.yml`:
 
-    git tag v1          # or v1.1, ...
-    git push origin v1  # -> build + GitHub Release with the jars attached
+    # 1. set mod_version=v3 in build.properties, add release-notes/v3.md
+    git tag v3
+    git push origin v3  # -> build + GitHub Release with the jars attached
 
 A manual run (Actions -> Release -> Run workflow) builds the mod and keeps the jars as a workflow
 artifact without publishing anything. Pushing a version tag that already has a release refreshes that

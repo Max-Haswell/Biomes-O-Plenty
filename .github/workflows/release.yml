@@ -52,6 +52,15 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
+      - name: Validate version tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          # Releases are numbered with integers only: v1, v2, v3 …
+          if ! printf '%s' "${GITHUB_REF_NAME}" | grep -Eq '^v[0-9]+$'; then
+            echo "::error title=tag::Release tags must look like v1, v2, v3 … (got ${GITHUB_REF_NAME})"
+            exit 1
+          fi
+
       - name: Build
         id: build
         continue-on-error: true

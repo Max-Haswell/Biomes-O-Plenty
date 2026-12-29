@@ -24,7 +24,7 @@ MOD_NAME = "Biomes O' Plenty"
 MC_VERSION = "1.7.10"
 FORGE_VERSION = "10.13.4.1614"
 AUTO_LIMIT = 40  # never list the whole history on the page
-FORK_TAG = re.compile(r"^v\d")  # only our own version tags, upstream ones are e.g. BOP-1.7.10+2-2.0.2
+FORK_TAG = re.compile(r"^v\d+$")  # fork releases are v1, v2, v3 … (upstream tags look like BOP-1.7.10+2-2.0.2)
 
 
 def git(*args: str) -> str:
