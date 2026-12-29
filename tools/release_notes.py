@@ -7,7 +7,7 @@ The release page always has the same two sections:
 
     1. "Внесённые изменения" - a table of changes: #, description, link to the commit.
        By default the table is generated from the git history between the previous
-       version tag and <tag>. If docs/releases/<tag>.md exists, its content is used
+       version tag and <tag>. If release-notes/<tag>.md exists, its content is used
        instead (that is where a hand-written, grouped table lives).
     2. "Установка" - how to install the jars from the release.
 
@@ -71,7 +71,7 @@ def auto_table(tag: str, prev: str) -> str:
 
 
 def curated_notes(tag: str) -> str:
-    path = os.path.join("docs", "releases", f"{tag}.md")
+    path = os.path.join("release-notes", f"{tag}.md")
     if os.path.exists(path):
         with open(path, encoding="utf-8") as handle:
             return handle.read().strip() + "\n"
