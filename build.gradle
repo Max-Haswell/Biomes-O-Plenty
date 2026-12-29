@@ -21,9 +21,9 @@ buildscript {
 }
 
 
-plugins {
-    id "com.matthewprenger.cursegradle" version "1.0.5"
-}
+// Publishing is handled by .github/workflows/release.yml (GitHub Releases), so the CurseGradle
+// plugin is no longer wired in: it required a manual API key and pulled another plugin repository
+// into every build.
 
 apply plugin: "maven"
 apply plugin: "forge"
@@ -126,15 +126,6 @@ task deobfJar(type: Jar) {
 artifacts {
     archives sourceJar
     archives deobfJar
-}
-
-curseforge {
-    apiKey = System.getenv('curse_api_key') ?: project.findProperty('curseApiKey') ?: ""
-    project {
-        id = '220318'
-        changelog = file('build/libs/' + project.getName() + '-' + project.version + '-changelog.txt');
-        releaseType = 'beta'
-    }
 }
 
 uploadArchives {

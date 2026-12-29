@@ -20,6 +20,20 @@ CI-only steps are skipped automatically for local builds:
 
 The ForgeGradle version can be pinned explicitly with `-PforgeGradleVersion=...`.
 
+## Releases
+
+The mod version lives in `build.properties` (`mod_version`, currently `v1`), the artifact is
+`BiomesOPlenty-<minecraft>-<mod_version>-universal.jar`.
+
+Building and publishing is automated in `.github/workflows/release.yml`:
+
+    git tag v1          # or v1.0.1, ...
+    git push origin v1  # -> build + GitHub Release with the jars attached
+
+A manual run (Actions -> Release -> Run workflow) builds the mod and keeps the jars as a workflow
+artifact without publishing anything. The workflow uses JDK 8, which is what the
+Gradle 2.10 / ForgeGradle 1.2 toolchain of Minecraft 1.7.10 requires.
+
 ## Repository checks
 
 There is no automated test suite; the following script performs the static checks that are otherwise
