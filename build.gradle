@@ -22,7 +22,7 @@ def config = new ConfigSlurper().parse(props)
 
 group = 'com.github.glitchfiend.biomesoplenty'
 base {
-    archivesName.set('BiomesOPlenty')
+    archivesName.set('Biomes.O.Plenty')
 }
 
 // CI provides BUILD_NUMBER; local builds used to end up with a literal "null" suffix.
@@ -30,6 +30,12 @@ def buildNumber = System.getenv('BUILD_NUMBER') ?: (project.hasProperty('buildNu
 version = buildNumber
         ? "${config.minecraft_version}-${config.mod_version}.${buildNumber}"
         : "${config.minecraft_version}-${config.mod_version}"
+
+// Release jars are named Biomes.O.Plenty-<mod_version>.jar: the Minecraft version is not part of the
+// artifact name (it is in mcmod.info), and dotted names match the published releases.
+tasks.withType(AbstractArchiveTask).configureEach {
+    archiveVersion.set(config.mod_version.toString())
+}
 
 // ---------------------------------------------------------------------------------------------
 // Toolchain: compile for Java 8 (the runtime of 1.7.10), whatever JDK runs Gradle

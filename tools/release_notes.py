@@ -79,7 +79,7 @@ def curated_notes(tag: str) -> str:
 
 
 def install_section(tag: str) -> str:
-    jar = f"BiomesOPlenty-{MC_VERSION}-{tag}.jar"
+    jar = f"Biomes.O.Plenty-{tag}.jar"
     return f"""## Установка
 
 1. Скачайте `{jar}` (раздел Assets ниже).

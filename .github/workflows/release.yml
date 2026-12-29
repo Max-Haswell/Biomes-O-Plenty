@@ -14,6 +14,13 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      checkout_ref:
+        description: 'Ref to build (empty = the ref the workflow runs on, e.g. v3)'
+        required: false
+      publish_to:
+        description: 'Re-upload the built jars into this existing release tag (empty = publish for the current tag)'
+        required: false
 
 permissions:
   contents: write
@@ -26,6 +33,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref != '' && inputs.checkout_ref || github.ref }}
 
       - name: Set up JDK 25 (Gradle runtime)
         uses: actions/setup-java@v4
@@ -91,35 +100,71 @@ jobs:
           ls -l build/libs
           echo "--- jars ---"
           find build/libs -name '*.jar' -printf '%f\n'
-          # Artifact names must not contain slashes, so branch runs use the run number.
-          echo "::notice title=built-jars::$(find build/libs -maxdepth 1 -name '*.jar' -printf '%f ' )"
+
+      - name: Prepare release assets
+        run: |
+          set -euo pipefail
+
+          # Releases ship as Biomes.O.Plenty-v<N>.jar (+ -universal / -sources / -deobf).
+          # The Gradle output still carries the Minecraft version in its name, so rename here.
+          TAG="${{ inputs.publish_to != '' && inputs.publish_to || github.ref_name }}"
+
+          mkdir -p release-assets
+
+          for jar in build/libs/*.jar; do
+            name=$(basename "$jar")
+
+            case "$name" in
+              *-sources.jar)   out="Biomes.O.Plenty-${TAG}-sources.jar" ;;
+              *-deobf.jar)     out="Biomes.O.Plenty-${TAG}-deobf.jar" ;;
+              *-universal.jar) out="Biomes.O.Plenty-${TAG}-universal.jar" ;;
+              *)               out="Biomes.O.Plenty-${TAG}.jar" ;;
+            esac
+
+            cp "$jar" "release-assets/$out"
+          done
+
+          ls -l release-assets
+          echo "::notice title=release-assets::$(find release-assets -maxdepth 1 -name '*.jar' -printf '%f ')"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: BiomesOPlenty-${{ github.run_number }}
-          path: |
-            build/libs/*.jar
-            build/libs/*-changelog.txt
+          path: release-assets/*.jar
           if-no-files-found: error
 
       - name: Compose release notes
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.publish_to == ''
         run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" > "$RUNNER_TEMP/notes.md"
 
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_to != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TITLE="Biomes O' Plenty - ${GITHUB_REF_NAME}"
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            # Re-tagging an existing version refreshes the release instead of failing.
-            gh release edit "${GITHUB_REF_NAME}" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
-            gh release upload "${GITHUB_REF_NAME}" build/libs/*.jar --clobber
+          set -euo pipefail
+
+          TAG="${{ inputs.publish_to != '' && inputs.publish_to || github.ref_name }}"
+          TITLE="Biomes O' Plenty - ${TAG}"
+          NOTES="$RUNNER_TEMP/notes.md"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Re-tagging or republishing: refresh the release instead of failing.
+            if [ -f "$NOTES" ]; then
+              gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
+            fi
+
+            gh release upload "$TAG" release-assets/*.jar --clobber
+
+            # Drop assets from the previous naming scheme (BiomesOPlenty-<mc>-<version>...).
+            gh release view "$TAG" --json assets -q '.assets[].name' | grep '^BiomesOPlenty-' | while read -r old; do
+              echo "Removing old asset $old"
+              gh release delete-asset "$TAG" "$old" --yes
+            done || true
           else
-            gh release create "${GITHUB_REF_NAME}" build/libs/*.jar \
+            gh release create "$TAG" release-assets/*.jar \
               --target "${GITHUB_SHA}" \
               --title "$TITLE" \
-              --notes-file "$RUNNER_TEMP/notes.md"
+              --notes-file "$NOTES"
           fi
