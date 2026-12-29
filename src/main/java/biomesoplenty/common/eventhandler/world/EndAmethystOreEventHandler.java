@@ -27,9 +27,14 @@ public class EndAmethystOreEventHandler
     private static final int VEINS_PER_CHUNK = 4;
     private static final int VEIN_SIZE = 6;
 
-    /** The 1.7.10 end island is a thin slab roughly between y 40 and y 70. */
-    private static final int MIN_Y = 32;
-    private static final int MAX_Y = 60;
+    /**
+     * The 1.7.10 end island is a thin slab: the main island of the dragon sits between roughly
+     * y 40 and y 70, and the rim is only a few blocks thick. A fixed height range missed the
+     * island most of the time, so every vein is placed relative to the end stone of its column.
+     */
+    private static final int SCAN_TOP = 80;
+    private static final int SCAN_BOTTOM = 24;
+    private static final int VEIN_DEPTH = 8;
 
     @SubscribeEvent
     public void onDecorate(DecorateBiomeEvent.Post event)
@@ -55,10 +60,27 @@ public class EndAmethystOreEventHandler
         for (int i = 0; i < VEINS_PER_CHUNK; ++i)
         {
             int x = event.chunkX + random.nextInt(16);
-            int y = MIN_Y + random.nextInt(MAX_Y - MIN_Y);
             int z = event.chunkZ + random.nextInt(16);
 
-            new WorldGenMinable(ore, VEIN_SIZE, Blocks.end_stone).generate(world, random, x, y, z);
+            int surface = findEndStone(world, x, z);
+
+            // Void column: nothing to replace.
+            if (surface < 0) continue;
+
+            int y = surface - 1 - random.nextInt(VEIN_DEPTH);
+
+            new WorldGenMinable(ore, VEIN_SIZE, Blocks.end_stone).generate(world, random, x, Math.max(y, SCAN_BOTTOM), z);
         }
+    }
+
+    /** Returns the y of the highest end stone block of the column, or -1 if the column is empty. */
+    private static int findEndStone(World world, int x, int z)
+    {
+        for (int y = SCAN_TOP; y >= SCAN_BOTTOM; --y)
+        {
+            if (world.getBlock(x, y, z) == Blocks.end_stone) return y;
+        }
+
+        return -1;
     }
 }
