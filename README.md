@@ -4,35 +4,42 @@ Biomes O' Plenty is licensed under a [Creative Commons Attribution-NonCommercial
 
 ## Building
 
-Requirements: JDK 7 (the toolchain is pinned to Minecraft 1.7.10 / ForgeGradle 1.2) and network access
-to the Forge Maven repositories.
+Requirements: **JDK 25** to run Gradle (RetroFuturaGradle 2.x is compiled for Java 25) and a **JDK 8**
+toolchain, which is what Minecraft 1.7.10 is built against. The toolchain is provisioned
+automatically (foojay resolver) if it is missing. Network access to Maven Central, the Forge Maven
+repository (via RFG) and the GTNH Maven repository is required.
 
     ./gradlew build
 
-CI-only steps are skipped automatically for local builds:
+The 1.7.10 toolchain was migrated from the abandoned ForgeGradle 1.2 (Gradle 2.10) to
+[RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.x on Gradle 9: ForgeGradle 1.2
+downloads Minecraft from an S3 bucket that no longer exists and MCP data from retired services, so it
+cannot build the project any more.
 
-* `createChangelog` runs only when `JOB_NAME` and `BUILD_NUMBER` are set (Jenkins). It reads its
-  credentials from `JENKINS_USER` / `JENKINS_PASSWORD` (or `-PjenkinsPassword=...`); nothing is
-  hard-coded in `build.gradle` any more.
-* The artifact version gets a `.${BUILD_NUMBER}` suffix only when that variable exists, so a local
-  build is `1.7.10-2.1.0` instead of `1.7.10-2.1.0.null`.
-* Publishing to CurseForge needs `curse_api_key` (environment) or `-PcurseApiKey=...`.
-
-The ForgeGradle version can be pinned explicitly with `-PforgeGradleVersion=...`.
+A local build is versioned from `build.properties`; the `.${BUILD_NUMBER}` suffix is only added when
+the CI provides `BUILD_NUMBER`.
 
 ## Releases
 
-The mod version lives in `build.properties` (`mod_version`, currently `v1`), the artifact is
-`BiomesOPlenty-<minecraft>-<mod_version>-universal.jar`.
+The mod version lives in `build.properties` (`mod_version`, currently `v1`).
 
 Building and publishing is automated in `.github/workflows/release.yml`:
 
-    git tag v1          # or v1.0.1, ...
+    git tag v1          # or v1.1, ...
     git push origin v1  # -> build + GitHub Release with the jars attached
 
 A manual run (Actions -> Release -> Run workflow) builds the mod and keeps the jars as a workflow
-artifact without publishing anything. The workflow uses JDK 8, which is what the
-Gradle 2.10 / ForgeGradle 1.2 toolchain of Minecraft 1.7.10 requires.
+artifact without publishing anything.
+
+The release contains four jars; `BiomesOPlenty-<minecraft>-<mod_version>.jar` is the one to drop into
+`mods/` (reobfuscated, i.e. the version that runs in a normal game):
+
+| jar | what it is |
+| --- | --- |
+| `BiomesOPlenty-1.7.10-v1.jar` | the mod, reobfuscated for the live game |
+| `BiomesOPlenty-1.7.10-v1-universal.jar` | development jar (deobfuscated names, for dev environments) |
+| `BiomesOPlenty-1.7.10-v1-sources.jar` | sources |
+| `BiomesOPlenty-1.7.10-v1-deobf.jar` | classes with MCP names, for debugging/IDE work |
 
 ## Repository checks
 

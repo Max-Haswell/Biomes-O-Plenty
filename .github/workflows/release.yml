@@ -13,8 +13,6 @@ on:
   push:
     tags:
       - 'v*'
-    branches:
-      - arena/b80f72e1-biomes-o-plenty
   workflow_dispatch:
 
 permissions:
@@ -106,4 +104,4 @@ jobs:
             --target "${GITHUB_SHA}" \
             --title "Biomes O' Plenty ${GITHUB_REF_NAME}" \
             --generate-notes \
-            --notes "Automated build of ${GITHUB_REF_NAME} for Minecraft 1.7.10 / Forge 10.13.4.1614. The *-universal.jar is the mod itself; *-sources.jar and *-deobf.jar are the extra artifacts produced by Gradle."
+            --notes "Automated build of ${GITHUB_REF_NAME} for Minecraft 1.7.10 / Forge 10.13.4.1614. Install BiomesOPlenty-1.7.10-${GITHUB_REF_NAME}.jar (reobfuscated) into mods/. *-universal.jar is the development jar, *-sources.jar and *-deobf.jar are extras."
