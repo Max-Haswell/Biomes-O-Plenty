@@ -78,8 +78,8 @@ public class EntityBird extends EntityFlyingCreature
     }
     
 	/**
-	 * Ambient creatures are spawned at a random height of the column, so without this check the
-	 * birds would also appear in caves and under overhangs. They belong into the open sky.
+	 * Birds belong into the open sky: both vanilla spawn passes accept any valid air pocket, so
+	 * without this check they would also appear in caves and under overhangs.
 	 */
 	@Override
 	public boolean getCanSpawnHere()
@@ -90,7 +90,11 @@ public class EntityBird extends EntityFlyingCreature
 		int y = MathHelper.floor_double(this.posY);
 		int z = MathHelper.floor_double(this.posZ);
 
-		return y > 50 && this.worldObj.canBlockSeeTheSky(x, y, z);
+		if (y <= 50 || !this.worldObj.canBlockSeeTheSky(x, y, z)) return false;
+
+		// Birds are not counted by the vanilla animal cap (that one counts EntityAnimal), so limit
+		// the local density here instead: with the pig-like spawn weight the sky would fill up.
+		return this.worldObj.getEntitiesWithinAABB(EntityBird.class, this.boundingBox.expand(16.0D, 8.0D, 16.0D)).size() < 4;
 	}
 
 	@Override

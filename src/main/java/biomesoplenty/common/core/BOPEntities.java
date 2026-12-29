@@ -77,7 +77,11 @@ public class BOPEntities
 
 			if (birdBiomes.length > 0)
 			{
-				EntityRegistry.addSpawn(EntityBird.class, 10, 3, 5, EnumCreatureType.ambient, birdBiomes);
+				// Same numbers as a vanilla pig (10, 4-4) and the same creature type: passive animals
+				// are additionally placed when a chunk is generated, which is what makes pigs common.
+				// The ambient list was wrong for the bird - its cap of 15 is shared with the bats that
+				// fill the caves, so birds would hardly ever get through.
+				EntityRegistry.addSpawn(EntityBird.class, 10, 4, 4, EnumCreatureType.creature, birdBiomes);
 			}
 		}
 
