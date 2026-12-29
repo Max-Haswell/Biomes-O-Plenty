@@ -33,8 +33,15 @@ def git(*args: str) -> str:
 
 def previous_tag(tag: str) -> str:
     """The highest version tag reachable from <tag>, excluding <tag> itself."""
+    # The tag may not exist yet when the notes are previewed locally, so resolve it to a commit
+    # first and fall back to HEAD.
     try:
-        tags = git("tag", "--sort=-v:refname", "--merged", tag).splitlines()
+        target = git("rev-parse", "--verify", "--quiet", tag + "^{commit}")
+    except subprocess.CalledProcessError:
+        target = "HEAD"
+
+    try:
+        tags = git("tag", "--sort=-v:refname", "--merged", target).splitlines()
     except subprocess.CalledProcessError:
         return ""
     for candidate in tags:
