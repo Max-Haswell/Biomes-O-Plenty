@@ -15,6 +15,7 @@ Environment: GITHUB_REPOSITORY (owner/repo) - defaults to Max-Haswell/Biomes-O-P
 """
 
 import os
+import re
 import subprocess
 import sys
 
@@ -22,7 +23,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "Max-Haswell/Biomes-O-Plenty")
 MOD_NAME = "Biomes O' Plenty"
 MC_VERSION = "1.7.10"
 FORGE_VERSION = "10.13.4.1614"
-AUTO_LIMIT = 40  # do not let the first release list the whole upstream history
+AUTO_LIMIT = 40  # never list the whole history on the page
+FORK_TAG = re.compile(r"^v\d")  # only our own version tags, upstream ones are e.g. BOP-1.7.10+2-2.0.2
 
 
 def git(*args: str) -> str:
@@ -36,7 +38,7 @@ def previous_tag(tag: str) -> str:
     except subprocess.CalledProcessError:
         return ""
     for candidate in tags:
-        if candidate and candidate != tag:
+        if candidate and candidate != tag and FORK_TAG.match(candidate):
             return candidate
     return ""
 
@@ -54,9 +56,7 @@ def commit_rows(tag: str, prev: str) -> list[tuple[str, str]]:
         if not subject:
             continue
         rows.append((subject, short, full))
-    if not prev:
-        rows = rows[:AUTO_LIMIT]
-    return rows
+    return rows[:AUTO_LIMIT]
 
 
 def auto_table(tag: str, prev: str) -> str:
