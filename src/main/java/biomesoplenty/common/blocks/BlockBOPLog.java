@@ -160,7 +160,7 @@ public class BlockBOPLog extends Block
 	@Override
 	public int getFlammability(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == LogCategory.CAT4 && world.getBlockMetadata(x, y, z) == 1)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return 0;
 		}
@@ -173,7 +173,7 @@ public class BlockBOPLog extends Block
 	@Override
 	public int getFireSpreadSpeed(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == LogCategory.CAT4 && world.getBlockMetadata(x, y, z) == 1)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return 0;
 		}
@@ -186,7 +186,7 @@ public class BlockBOPLog extends Block
 	@Override
 	public boolean isFlammable(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == LogCategory.CAT4 && world.getBlockMetadata(x, y, z) == 1)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return false;
 		}
@@ -234,5 +234,16 @@ public class BlockBOPLog extends Block
 	private static int getTypeFromMeta(int meta)
 	{
 		return meta & 3;
+	}
+
+	/**
+	 * Hellbark (logs4, type 1) is the fireproof wood of the Nether. The metadata of a log carries the
+	 * orientation in its upper bits (4 and 8), so the type has to be masked out first: comparing the
+	 * raw metadata made a hellbark log lying on its side (meta 5 or 9) burn while the upright one
+	 * (meta 1) did not.
+	 */
+	private boolean isFireproofWood(IBlockAccess world, int x, int y, int z)
+	{
+		return category == LogCategory.CAT4 && getTypeFromMeta(world.getBlockMetadata(x, y, z)) == 1;
 	}
 }

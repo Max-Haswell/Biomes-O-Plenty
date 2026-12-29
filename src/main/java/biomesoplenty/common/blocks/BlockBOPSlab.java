@@ -113,7 +113,7 @@ public class BlockBOPSlab extends BlockSlab
 	@Override
 	public int getFlammability(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == SlabCategory.WOOD2 && world.getBlockMetadata(x, y, z) == 3)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return 0;
 		}
@@ -126,7 +126,7 @@ public class BlockBOPSlab extends BlockSlab
 	@Override
 	public int getFireSpreadSpeed(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == SlabCategory.WOOD2 && world.getBlockMetadata(x, y, z) == 3)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return 0;
 		}
@@ -139,7 +139,7 @@ public class BlockBOPSlab extends BlockSlab
 	@Override
 	public boolean isFlammable(IBlockAccess world, int x, int y, int z, ForgeDirection face)
 	{
-		if (category == SlabCategory.WOOD2 && world.getBlockMetadata(x, y, z) == 3)
+		if (isFireproofWood(world, x, y, z))
 		{
 			return false;
 		}
@@ -275,5 +275,16 @@ public class BlockBOPSlab extends BlockSlab
 	private static int getTypeFromMeta(int meta)
 	{
 		return meta & 7;
+	}
+
+	/**
+	 * Hellbark (slabs 2, type 3) is the fireproof wood of the Nether. A top half slab carries the
+	 * "top" bit (8) in its metadata, so the type has to be masked out first: comparing the raw
+	 * metadata made a hellbark top slab (meta 11) burn while the same slab in the bottom half
+	 * (meta 3) did not.
+	 */
+	private boolean isFireproofWood(IBlockAccess world, int x, int y, int z)
+	{
+		return category == SlabCategory.WOOD2 && getTypeFromMeta(world.getBlockMetadata(x, y, z)) == 3;
 	}
 }

@@ -14,6 +14,7 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.Facing;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import biomesoplenty.BiomesOPlenty;
 import biomesoplenty.api.content.BOPCItems;
@@ -134,7 +135,8 @@ public class ItemJarFilled extends Item
 			{
 				if (!world.isRemote)
 				{
-					entityPlayer.addChatComponentMessage(new ChatComponentText("\u00a75Pixies cannot survive in this environment!"));
+					// Localised like the enderporter message: this text used to be hard coded English.
+					entityPlayer.addChatComponentMessage(new ChatComponentText("\u00a75" + StatCollector.translateToLocal("jarpixie.prevent")));
 				}
 			}
 		}

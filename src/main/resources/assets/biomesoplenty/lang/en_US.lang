@@ -447,6 +447,7 @@ biomeRadar.foundBiome=Found Biome!
 biomeRadar.scanBiome=Right click to scan for biome
 
 enderporter.prevent=A mystical energy is preventing you from using this in the current world.
+jarpixie.prevent=Pixies cannot survive in this environment!
 
 phrase.bop.useBOPATGWorldtype=The Biomes O' Plenty world type or ATG world type must be used in order for the new biomes to generate. This message will only display once.
 phrase.bop.useBOPWorldtype=The Biomes O' Plenty world type must be used in order for the new biomes to generate. This message will only display once.
