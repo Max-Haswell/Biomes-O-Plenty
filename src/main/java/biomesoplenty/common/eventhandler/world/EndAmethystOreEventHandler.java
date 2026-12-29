@@ -8,6 +8,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
 import biomesoplenty.api.content.BOPCBlocks;
+import biomesoplenty.api.utils.BiomeUtils;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
@@ -37,6 +38,10 @@ public class EndAmethystOreEventHandler
 
         if (world == null || world.isRemote) return;
         if (world.provider.dimensionId != END_DIMENSION) return;
+
+        // Same switches as the overworld ores: "OreGeneration" plus the per-ore flag. Without this
+        // the End ore ignored the config and kept generating after ore generation was turned off.
+        if (!BiomeUtils.oreWithMetaEnabled(0)) return;
 
         Block ore = BOPCBlocks.gemOre;
 
