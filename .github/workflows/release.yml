@@ -84,11 +84,13 @@ jobs:
           ls -l build/libs
           echo "--- jars ---"
           find build/libs -name '*.jar' -printf '%f\n'
+          # Artifact names must not contain slashes, so branch runs use the run number.
+          echo "::notice title=built-jars::$(find build/libs -maxdepth 1 -name '*.jar' -printf '%f ' )"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BiomesOPlenty-${{ github.ref_name }}
+          name: BiomesOPlenty-${{ github.run_number }}
           path: |
             build/libs/*.jar
             build/libs/*-changelog.txt
