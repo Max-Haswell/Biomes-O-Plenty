@@ -6,7 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.WorldGenMinable;
-import net.minecraftforge.event.terraingen.DecorateBiomeEvent;
+import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import biomesoplenty.api.content.BOPCBlocks;
 import biomesoplenty.api.utils.BiomeUtils;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -18,6 +18,14 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  * generated it anywhere, so Ender Amethyst - and with it the amethyst tools, the amethyst armour
  * and the biome finder - could not be obtained in survival. Later versions of Biomes O' Plenty
  * place the ore in the End, so the port does the same: veins of amethyst ore replace end stone.
+ *
+ * <p><b>Why PopulateChunkEvent and not DecorateBiomeEvent:</b> vanilla's {@code ChunkProviderEnd}
+ * never posts {@code DecorateBiomeEvent.Pre/Post} - it only posts {@code PopulateChunkEvent.Pre/Post}
+ * (see net.minecraft.world.gen.ChunkProviderEnd#populate in the Forge 1.7.10 patch). The first
+ * version of this handler listened for the decoration event, so it never received a single event in
+ * the End and the ore never generated at all, even with the config option enabled.
+ * {@code PopulateChunkEvent} is posted on {@code MinecraftForge.EVENT_BUS} after the end island of
+ * the chunk has been decorated, which is exactly the moment where the end stone can be replaced.
  */
 public class EndAmethystOreEventHandler
 {
@@ -37,7 +45,7 @@ public class EndAmethystOreEventHandler
     private static final int VEIN_DEPTH = 8;
 
     @SubscribeEvent
-    public void onDecorate(DecorateBiomeEvent.Post event)
+    public void onPopulateChunk(PopulateChunkEvent.Post event)
     {
         World world = event.world;
 
@@ -48,19 +56,30 @@ public class EndAmethystOreEventHandler
         // the End ore ignored the config and kept generating after ore generation was turned off.
         if (!BiomeUtils.oreWithMetaEnabled(0)) return;
 
+        // The chunk has just been populated, so the end stone of the chunk is already in place and
+        // can be replaced. This event is only posted for chunks that are being generated, which
+        // gives the ore the same "new chunks only" behaviour as every other feature.
+        generate(world, event.rand, event.chunkX, event.chunkZ);
+    }
+
+    /**
+     * Places the amethyst veins of one End chunk and returns how many veins were placed.
+     *
+     * Public so that {@code /bopendamethyst} can repair worlds whose End was generated before the
+     * ore actually spawned (the event above only ever runs for newly generated chunks).
+     */
+    public static int generate(World world, Random random, int chunkX, int chunkZ)
+    {
         Block ore = BOPCBlocks.gemOre;
 
-        if (ore == null) return;
+        if (ore == null) return 0;
 
-        Random random = event.rand;
+        int placed = 0;
 
-        // Decoration of the chunk is finished here, so the end stone of the chunk is already in
-        // place and can be replaced. The event is only posted for chunks that are being generated,
-        // which gives the ore the same "new chunks only" behaviour as every other feature.
         for (int i = 0; i < VEINS_PER_CHUNK; ++i)
         {
-            int x = event.chunkX + random.nextInt(16);
-            int z = event.chunkZ + random.nextInt(16);
+            int x = chunkX * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + random.nextInt(16);
 
             int surface = findEndStone(world, x, z);
 
@@ -70,7 +89,10 @@ public class EndAmethystOreEventHandler
             int y = surface - 1 - random.nextInt(VEIN_DEPTH);
 
             new WorldGenMinable(ore, VEIN_SIZE, Blocks.end_stone).generate(world, random, x, Math.max(y, SCAN_BOTTOM), z);
+            ++placed;
         }
+
+        return placed;
     }
 
     /** Returns the y of the highest end stone block of the column, or -1 if the column is empty. */

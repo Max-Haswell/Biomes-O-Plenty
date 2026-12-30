@@ -48,7 +48,9 @@ public class BOPEventHandlers
 		MinecraftForge.TERRAIN_GEN_BUS.register(new BiomeSizeEventHandler());
 		MinecraftForge.TERRAIN_GEN_BUS.register(new VillageMaterialEventHandler());
 		MinecraftForge.TERRAIN_GEN_BUS.register(new MapGenEventHandler());
-		MinecraftForge.TERRAIN_GEN_BUS.register(new EndAmethystOreEventHandler());
+		// PopulateChunkEvent is posted on the EVENT_BUS by vanilla's chunk providers (the End provider
+		// does not post DecorateBiomeEvent at all), so this handler must live there.
+		MinecraftForge.EVENT_BUS.register(new EndAmethystOreEventHandler());
 		MinecraftForge.EVENT_BUS.register(new LabelHandler());
 	}
 	

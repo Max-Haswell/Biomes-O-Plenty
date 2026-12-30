@@ -1,6 +1,7 @@
 package biomesoplenty;
 
 import net.minecraft.creativetab.CreativeTabs;
+import biomesoplenty.common.command.CommandEndAmethyst;
 import biomesoplenty.common.configuration.BOPConfiguration;
 import biomesoplenty.common.configuration.structures.BOPConfigurationStrongholds;
 import biomesoplenty.common.configuration.structures.BOPConfigurationVillages;
@@ -28,6 +29,7 @@ import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
 @Mod(modid = BOPModInfo.modID, name = BOPModInfo.modName, dependencies = "after:Natura; required-after:Forge@[10.13.4.1566,)")
 public class BiomesOPlenty
@@ -72,6 +74,13 @@ public class BiomesOPlenty
         BOPDimensions.init();
     }
     
+    @EventHandler
+    public void serverStarting(FMLServerStartingEvent event)
+    {
+        // Repair command for Ends generated before the End amethyst ore actually spawned.
+        event.registerServerCommand(new CommandEndAmethyst());
+    }
+
     @EventHandler
     public void postInit(FMLPostInitializationEvent event)
     {
