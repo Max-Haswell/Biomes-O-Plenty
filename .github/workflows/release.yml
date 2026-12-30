@@ -35,6 +35,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.checkout_ref != '' && inputs.checkout_ref || github.ref }}
+          # The release body links to the previous tag, and tools/release_notes.py only sees tags
+          # that are in the clone. With the default fetch-depth of 1 no tag but the built one is
+          # present, which is why every release used to end with "Первый релиз форка".
+          fetch-depth: 0
 
       - name: Set up JDK 25 (Gradle runtime)
         uses: actions/setup-java@v4

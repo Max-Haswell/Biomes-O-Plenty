@@ -20,7 +20,6 @@ import subprocess
 import sys
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "Max-Haswell/Biomes-O-Plenty")
-MOD_NAME = "Biomes O' Plenty"
 MC_VERSION = "1.7.10"
 FORGE_VERSION = "10.13.4.1614"
 AUTO_LIMIT = 40  # never list the whole history on the page
@@ -114,8 +113,6 @@ def main() -> int:
             f"---\n\nПолный список коммитов: "
             f"[{prev}...{tag}](https://github.com/{REPO}/compare/{prev}...{tag})"
         )
-    else:
-        body.append(f"---\n\nПервый релиз форка: {MOD_NAME} {tag}.")
     print("\n".join(body))
     return 0
 
