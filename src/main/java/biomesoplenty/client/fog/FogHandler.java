@@ -64,7 +64,10 @@ public class FogHandler
 		}
 	}
 
-    private static int fogX, fogZ;
+    // Kept as double (upstream layout): GTNH's Hodgepodge replaces onRenderFog through
+    // @Accessor("fogX") double getFogX()/setFogX(double) and crashes with
+    // "No candidates were found matching fogX:D" if the field is not a double.
+    private static double fogX, fogZ;
 
     private static boolean fogInit;
     private static float fogFarPlaneDistance;
@@ -143,8 +146,8 @@ public class FogHandler
 		float farPlaneDistanceScaleBiome = (0.1f * (1 - fpDistanceBiomeFogAvg) + 0.75f * fpDistanceBiomeFogAvg);
 		float farPlaneDistanceScale = (farPlaneDistanceScaleBiome * weightBiomeFog + 0.75f * weightDefault) / weightMixed;
 
-		fogX = playerX;
-		fogZ = playerZ;
+		fogX = entity.posX;
+		fogZ = entity.posZ;
         fogFarPlaneDistance = Math.min(farPlaneDistance, event.farPlaneDistance);
 
 		renderFog(event.fogMode, fogFarPlaneDistance, farPlaneDistanceScale);

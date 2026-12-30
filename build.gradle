@@ -172,8 +172,96 @@ tasks.register('verifyNoVendoredApiInJar') {
     }
 }
 
+// Guard: GTNH's Hodgepodge and Angelica mix into Biomes O' Plenty *by name*. Renaming a field,
+// changing its type or dropping a method there kills the client at startup with a mixin error
+// (`No candidates were found matching fogX:D in biomesoplenty/client/fog/FogHandler`, §5x in
+// FIXES-2026-12-29.md). These patterns pin the exact members those mixins target.
+tasks.register('verifyBOPMixinSurface') {
+    group = 'verification'
+    description = 'Fails when a member that Hodgepodge/Angelica mix into is renamed, retyped or removed.'
+    def expectations = [
+            'src/main/java/biomesoplenty/client/fog/FogHandler.java': [
+                    'static double fogX, fogZ',
+                    'static boolean fogInit',
+                    'static float fogFarPlaneDistance',
+                    'static void renderFog\\s*\\(',
+                    'static Vec3 postProcessColor\\s*\\(',
+                    'static Vec3 getFogBlendColorWater\\s*\\(',
+                    'static Vec3 getFogBlendColour\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/common/eventhandler/BOPEventHandlers.java': [
+                    'private static void registerClientEventHandlers\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/common/utils/remote/TrailManager.java': [
+                    'public static void retrieveTrails\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/common/helpers/BOPReflectionHelper.java': [
+                    'setPrivateFinalValue\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/common/utils/BiomeUtils.java': [
+                    'public static void setBiomeAt\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/common/core/BOPBiomes.java': [
+                    'registerOverriddenBiome\\s*\\(Class'
+            ],
+            'src/main/java/biomesoplenty/common/world/BOPBiomeManager.java': [
+                    'static BiomeGenBase createBiome\\s*\\(Class'
+            ],
+            'src/main/java/biomesoplenty/common/integration/ForestryIntegration.java': [
+                    'private static void addFermenterRecipes\\s*\\(',
+                    'private static void addSqueezerRecipes\\s*\\(',
+                    'private static void addBOPFlowers\\s*\\('
+            ],
+            'src/main/java/biomesoplenty/api/biome/BOPBiomeDecorator.java': [
+                    'public void decorateChunk\\s*\\(',
+                    'new RandomForcedPositiveOwned\\s*\\(random\\)'
+            ],
+            'src/main/java/biomesoplenty/api/biome/BiomeFeatures.java': [
+                    'public Object getFeature\\s*\\(String',
+                    'getField\\s*\\(featureName\\)',
+                    'weightedFlowerGen'
+            ],
+            'src/main/java/biomesoplenty/common/utils/RandomForcedPositiveOwned.java': [
+                    'private final Random parent'
+            ],
+            'src/main/java/biomesoplenty/common/blocks/BlockBOPSapling.java': [
+                    'public void func_149878_d\\s*\\(World',
+                    'world\\.setBlockToAir\\(x, y, z\\)'
+            ],
+            'src/main/java/biomesoplenty/common/blocks/BlockBOPColorizedSapling.java': [
+                    'public IIcon getIcon\\(int side, int meta\\)'
+            ],
+            'src/main/java/biomesoplenty/common/world/features/WorldGenKelp.java': [
+                    'public boolean generate\\(World world, Random rand, int x, int y, int z\\)'
+            ],
+            'src/main/java/biomesoplenty/common/entities/EntityPixie.java': [
+                    'protected void updateEntityActionState\\s*\\(',
+                    'Math\\.atan2\\s*\\('
+            ]
+    ]
+    doLast {
+        def problems = []
+        expectations.each { path, patterns ->
+            def text = file(path).getText('UTF-8')
+            patterns.each { pattern ->
+                if (!(text =~ pattern).find()) {
+                    problems << "${path}: /${pattern}/".toString()
+                }
+            }
+        }
+        if (!problems.isEmpty()) {
+            throw new GradleException(
+                    "Hodgepodge/Angelica mix into these members by name, so they must keep their " +
+                    "name, type and modifiers (the client crashes at startup otherwise):\n  " +
+                    problems.join('\n  '))
+        }
+        logger.lifecycle("verifyBOPMixinSurface: OK — mixin targets of ${expectations.size()} files still match")
+    }
+}
+
 tasks.named('check') {
     dependsOn tasks.named('verifyNoVendoredApiInJar')
+    dependsOn tasks.named('verifyBOPMixinSurface')
 }
 
 artifacts {
