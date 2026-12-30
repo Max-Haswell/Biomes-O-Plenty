@@ -100,10 +100,28 @@ processResources {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Vendored API stubs are compile-time only
+// ---------------------------------------------------------------------------------------------
+// src/api/java holds copies of the Forestry / Thaumcraft / ATG API. The old ForgeGradle build kept
+// them in its own `api` source set, which is never packaged; the RetroFuturaGradle port merged that
+// source set into `main`, so the compiled stubs silently ended up inside the mod jar. That breaks
+// mod loading: FML's ModAPIManager registers every jar that contains an @API-annotated package as a
+// *dependant* of the matching API container, so forestry/api/apiculture/package-info.class (plus
+// .../hives) made FML put BiomesOPlenty into the "before" list of ForestryAPI|apiculture and
+// ForestryAPI|hives. Modern Forestry declares `after:BiomesOPlenty` itself, which closes the loop
+//     BiomesOPlenty -> ForestryAPI|apiculture -> ForestryAPI|core -> Forestry -> BiomesOPlenty
+// and 1.7.10 dies with "A mod sorting cycle was detected". Compiling against the stubs is fine and
+// stays; shipping them is not, so they are stripped from every artifact below. At runtime the real
+// API classes come from Forestry / Thaumcraft / ATG, and the integrations are only touched when
+// those mods are present (see BOPIntegration).
+def apiStubPackages = ['forestry/**', 'thaumcraft/**', 'ttftcuts/**']
+
+// ---------------------------------------------------------------------------------------------
 // Artifacts
 // ---------------------------------------------------------------------------------------------
 jar {
     archiveClassifier.set('universal')
+    exclude apiStubPackages
     // Ship a manifest that identifies the mod in crash reports.
     manifest {
         attributes(
@@ -117,11 +135,45 @@ jar {
 tasks.register('sourceJar', Jar) {
     archiveClassifier.set('sources')
     from sourceSets.main.allJava
+    exclude apiStubPackages
 }
 
 tasks.register('deobfJar', Jar) {
     archiveClassifier.set('deobf')
     from sourceSets.main.output
+    exclude apiStubPackages
+}
+
+// Guard: if the stubs ever leak back into the jar (someone re-adds src/api/java to a packaged
+// source set, or drops the exclude above), the build fails here instead of in a player's log with
+// "A mod sorting cycle was detected".
+tasks.register('verifyNoVendoredApiInJar') {
+    group = 'verification'
+    description = 'Fails when the vendored Forestry/Thaumcraft/ATG API stubs end up inside the mod jar.'
+    def jarTask = tasks.named('jar', Jar)
+    dependsOn jarTask
+    doLast {
+        def prefixes = ['forestry/', 'thaumcraft/', 'ttftcuts/']
+        def leaked = []
+        new java.util.zip.ZipFile(jarTask.get().archiveFile.get().asFile).withCloseable { zip ->
+            java.util.Collections.list(zip.entries()).each { entry ->
+                if (!entry.directory && prefixes.any { entry.name.startsWith(it) }) {
+                    leaked << entry.name
+                }
+            }
+        }
+        if (!leaked.isEmpty()) {
+            throw new GradleException(
+                    "The mod jar must not ship vendored API classes (FML turns them into API-container " +
+                    "dependencies and Forestry's `after:BiomesOPlenty` then closes a mod-sorting cycle). " +
+                    "Leaked: ${leaked.take(10).join(', ')}${leaked.size() > 10 ? ' …' : ''}")
+        }
+        logger.lifecycle('verifyNoVendoredApiInJar: OK — no vendored API classes in the mod jar')
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyNoVendoredApiInJar')
 }
 
 artifacts {
