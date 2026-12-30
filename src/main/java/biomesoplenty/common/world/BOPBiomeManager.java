@@ -65,7 +65,17 @@ public class BOPBiomeManager
 
 			if (occupant != null && !(occupant instanceof biomesoplenty.api.biome.BOPBiome) && occupant.getClass() != biomeClass)
 			{
-				BOPLogger.warning("Biome id " + biomeId + " configured for " + biomeName + " is already used by " + occupant.biomeName + "; that biome will be replaced");
+				// BOP's own "overridden" biomes (Birch Forest, Desert, Plains, ...) take over vanilla
+				// ids on purpose and are always registered on top of the vanilla biome they replace,
+				// so warning about them only buried real config errors under ~30 lines per launch.
+				if (biomesoplenty.api.biome.BOPOverriddenBiome.class.isAssignableFrom(biomeClass))
+				{
+					BOPLogger.debug("Biome id " + biomeId + " (" + occupant.biomeName + ") is being replaced by the BOP variant " + biomeName);
+				}
+				else
+				{
+					BOPLogger.warning("Biome id " + biomeId + " configured for " + biomeName + " is already used by " + occupant.biomeName + "; that biome will be replaced");
+				}
 			}
 		}
 
